@@ -38,7 +38,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var
 .pill.time.warn b{color:var(--coral)}
 .mission{flex:1;display:flex;justify-content:center}
 .mission .pill{font-size:clamp(20px,2.8vw,38px);padding:10px 26px;align-items:center}
-.swatch{width:1.1em;height:1.1em;border-radius:50%;display:inline-block;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.swatch{width:1.5em;height:1.5em;display:inline-block;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .tools{position:fixed;right:18px;bottom:16px;display:flex;gap:10px}
 .tools button{font-family:var(--display);font-size:18px;border:0;border-radius:14px;padding:10px 16px;background:rgba(255,253,247,.9);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .tools button:focus-visible,.chip:focus-visible,.mode:focus-visible,.big:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
@@ -226,13 +226,21 @@ if (!LEVELS[settings.level]) {
   settings.level = { '1':'slow', '2':'slow', '4':'fast', '5':'fast', easy:'slow', hard:'fast' }[settings.level] || 'normal';
   saveSettings(); syncMenu();
 }
+/* 방울 그림 7가지 (bubbles/ 폴더). hex는 터질 때 튀는 물방울 색 */
 const COLORS = [
-  { name:'빨간', hex:'#ff4d55' },
-  { name:'노란', hex:'#ffd02e' },
-  { name:'초록', hex:'#2fcb64' },
-  { name:'파란', hex:'#2f7dff' },
-  { name:'보라', hex:'#a656ee' },
+  { name:'빨간', hex:'#ff3b3b', file:'red' },
+  { name:'주황', hex:'#ff8a1f', file:'orange' },
+  { name:'노란', hex:'#ffd21f', file:'yellow' },
+  { name:'초록', hex:'#46c93a', file:'green' },
+  { name:'파란', hex:'#2fa0ff', file:'blue' },
+  { name:'남색', hex:'#4a4fe0', file:'indigo' },
+  { name:'보라', hex:'#b04ce6', file:'purple' },
 ];
+COLORS.forEach(c => { c.src = `bubbles/bubble-${c.file}.webp`; c.img = new Image(); c.img.src = c.src; });
+/* 색깔 미션은 저학년이 헷갈리지 않게 확실히 다른 5가지 색만 씀 (주황·남색 제외) */
+const MISSION = [0, 2, 3, 4, 6];
+const randColor = () => Math.floor(Math.random() * COLORS.length);
+const randMission = () => MISSION[Math.floor(Math.random() * MISSION.length)];
 const PLAYER_COLORS = ['#ffd02e','#ff7ab6','#4de8d4','#9fd0ff'];
 
 /* ---------- 화면 크기 ---------- */
@@ -377,13 +385,11 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 function spawnRising(){
   const lv = L(), r = U * lv.r * rand(0.85, 1.15);
-  let kind = 'normal', color = COLORS[Math.floor(Math.random() * COLORS.length)].hex, ci = -1;
-  if (settings.mode === 'free' && Math.random() < 0.08) kind = 'gold';
+  let kind = 'normal', ci = randColor();
+  if (settings.mode === 'free' && Math.random() < 0.08) { kind = 'gold'; ci = 2; }
   if (settings.mode === 'bomb' && Math.random() < 0.28) kind = 'bomb';
-  if (settings.mode === 'color') {
-    ci = Math.random() < 0.45 ? target : Math.floor(Math.random() * COLORS.length);
-    color = COLORS[ci].hex;
-  }
+  if (settings.mode === 'color') ci = Math.random() < 0.45 ? target : randMission();
+  const color = COLORS[ci].hex;
   bubbles.push({
     x: rand(r + W * 0.04, W - r - W * 0.04), y: H + r, r,
     vy: -H * lv.speed * rand(0.8, 1.25), sway: rand(10, 30), phase: rand(0, 6.28), t: 0,
@@ -399,7 +405,7 @@ function startNumberRound(){
       x = rand(W * 0.1 + r, W * 0.9 - r); y = rand(H * 0.2 + r, H * 0.85 - r); tries++;
     } while (tries < 200 && placed.some(p => Math.hypot(p.x - x, p.y - y) < r * 2.4));
     placed.push({ x, y });
-    bubbles.push({ fx:x / W, fy:y / H, x, y, r, num:k, kind:'number', color: COLORS[(k - 1) % COLORS.length].hex,
+    bubbles.push({ fx:x / W, fy:y / H, x, y, r, num:k, kind:'number', ci:(k - 1) % COLORS.length, color: COLORS[(k - 1) % COLORS.length].hex,
       phase: rand(0, 6.28), t:0, wiggle:0, born: k * 0.08 });
   }
   nextNum = 1;
@@ -409,7 +415,7 @@ function setMission(){
   const m = $('#mission');
   if (settings.mode === 'color') {
     const c = COLORS[target];
-    m.innerHTML = `<span class="swatch" style="background:${c.hex}"></span>${c.name} 방울만!`;
+    m.innerHTML = `<img class="swatch" src="${c.src}" alt="">${c.name} 방울만!`;
     m.hidden = false;
   } else if (settings.mode === 'number') {
     m.innerHTML = `다음 숫자 <b style="font-size:1.3em;color:var(--coral);font-weight:400">${nextNum}</b>`;
@@ -427,7 +433,7 @@ function banner(text, ms = 1300){
 }
 
 function newColorTarget(first){
-  let t; do { t = Math.floor(Math.random() * COLORS.length); } while (!first && t === target);
+  let t; do { t = randMission(); } while (!first && t === target);
   target = t; targetT = 0; setMission();
   const name = COLORS[target].name;
   banner(`${name} 방울!`, 1500);
@@ -561,17 +567,20 @@ function drawBubble(b){
     ctx.fillText('!', x, y + r * 0.05);
     ctx.restore(); return;
   }
-  const c = b.color;
-  const g = ctx.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r);
-  g.addColorStop(0, 'rgba(255,255,255,.95)');
-  g.addColorStop(0.3, hexA(c, 0.55));
-  g.addColorStop(0.85, hexA(c, 0.75));
-  g.addColorStop(1, hexA(c, 0.95));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-  ctx.lineWidth = Math.max(2, r * 0.06); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = r * 0.09; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(x, y, r * 0.72, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x + r * .35, y + r * .4, r * 0.07, 0, 7); ctx.fill();
+  const art = COLORS[b.ci ?? 0];
+  if (b.kind === 'gold') {   // 금색 방울: 반짝이는 금빛 테두리
+    const glow = 0.5 + 0.5 * Math.sin(b.t * 8);
+    ctx.save(); ctx.shadowColor = '#ffd21f'; ctx.shadowBlur = r * (0.4 + 0.4 * glow);
+    ctx.strokeStyle = `rgba(255,210,31,${0.6 + 0.4 * glow})`; ctx.lineWidth = r * 0.12;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.06, 0, 7); ctx.stroke(); ctx.restore();
+  }
+  if (art.img.complete && art.img.naturalWidth) {
+    ctx.drawImage(art.img, x - r, y - r, r * 2, r * 2);
+  } else {   // 그림을 아직 못 불러왔을 때
+    const c = art.hex, g = ctx.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.3, hexA(c, 0.55)); g.addColorStop(1, hexA(c, 0.95));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
   if (b.kind === 'gold') {
     ctx.fillStyle = '#fff'; ctx.beginPath();
     for (let i = 0; i < 10; i++) {
@@ -627,8 +636,7 @@ function drawScene(dt){
   if (state === 'menu' || state === 'result') {
     if (bubbles.length < 9 && Math.random() < dt * 1.5) {
       const r = U * rand(0.04, 0.08);
-      bubbles.push({ x:rand(r, W - r), y:H + r, r, vy:-H * rand(0.04, 0.08), sway:rand(10, 30), phase:rand(0, 6), t:0, kind:'normal',
-        color:COLORS[Math.floor(Math.random() * COLORS.length)].hex });
+      bubbles.push({ x:rand(r, W - r), y:H + r, r, vy:-H * rand(0.04, 0.08), sway:rand(10, 30), phase:rand(0, 6), t:0, kind:'normal', ci:randColor() });
     }
   }
 
