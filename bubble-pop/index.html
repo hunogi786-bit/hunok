@@ -33,21 +33,21 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var
 /* 점수판 */
 .hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px;pointer-events:none;font-family:var(--display)}
 .pill{background:rgba(255,253,247,.94);border-radius:999px;padding:8px 22px;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;align-items:baseline;gap:10px;pointer-events:auto}
-.pill small{font-size:clamp(14px,1.6vw,20px);color:var(--muted)}
-.pill b{font-size:clamp(28px,4vw,52px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.05}
+.pill small{font-size:clamp(18px,2vw,26px);color:var(--muted)}
+.pill b{font-size:clamp(34px,4.6vw,60px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.05}
 .pill.time.warn b{color:var(--coral)}
 .mission{flex:1;display:flex;justify-content:center}
 .mission .pill{font-size:clamp(20px,2.8vw,38px);padding:10px 26px;align-items:center}
 .swatch{width:1.5em;height:1.5em;display:inline-block;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.tools{position:fixed;right:18px;bottom:16px;display:flex;gap:10px}
-.tools button{font-family:var(--display);font-size:18px;border:0;border-radius:14px;padding:10px 16px;background:rgba(255,253,247,.9);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.tools{position:fixed;right:18px;bottom:16px;display:flex;gap:12px}
+.tools button{font-family:var(--display);font-size:clamp(22px,2.4vw,30px);border:0;border-radius:18px;padding:14px 24px;background:rgba(255,253,247,.9);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .tools button:focus-visible,.chip:focus-visible,.mode:focus-visible,.big:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 
 /* 큰 알림 */
-.banner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(40px,8vw,120px);color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.25),0 0 30px rgba(0,0,0,.35);pointer-events:none;text-align:center;white-space:nowrap}
+.banner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(40px,8vw,120px);color:#fff;-webkit-text-stroke:0.07em #1c2a3a;paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.3),0 0 30px rgba(0,0,0,.35);pointer-events:none;text-align:center;white-space:nowrap}
 .banner.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-.hint{position:fixed;left:50%;bottom:84px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:rgba(255,253,247,.95);font-family:var(--display);font-size:clamp(18px,2.4vw,30px);padding:10px 24px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.hint{position:fixed;left:50%;bottom:110px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:rgba(255,253,247,.95);font-family:var(--display);font-size:clamp(18px,2.4vw,30px);padding:10px 24px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 
 /* 메뉴·결과 카드 */
 .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,36,64,.28);overflow:auto}
@@ -217,9 +217,9 @@ syncMenu();
    r: 방울 크기(화면 짧은 쪽 대비) · speed: 1초에 오르는 거리(화면 높이 대비)
    every: 새 방울이 나오는 간격(초) · max: 화면에 동시에 있는 최대 방울 수 · numCount: 숫자 순서 놀이의 한 판 숫자 개수 */
 const LEVELS = {
-  slow:   { r:0.085, speed:0.070, every:1.15, max:7,  numCount:5 },  // 느리게: 바닥→천장 약 14초
-  normal: { r:0.070, speed:0.100, every:0.85, max:10, numCount:6 },  // 보통: 약 10초
-  fast:   { r:0.058, speed:0.145, every:0.55, max:13, numCount:8 },  // 빠르게: 약 7초
+  slow:   { r:0.085, speed:0.070, every:0.75, max:11, numCount:5 },  // 느리게: 바닥→천장 약 14초, 1분에 약 80개
+  normal: { r:0.070, speed:0.100, every:0.50, max:16, numCount:6 },  // 보통: 약 10초, 1분에 약 120개
+  fast:   { r:0.058, speed:0.145, every:0.32, max:22, numCount:8 },  // 빠르게: 약 7초, 1분에 약 190개
 };
 // 예전 5단계 설정이 저장된 컴퓨터는 가까운 단계로 바꿔 줌
 if (!LEVELS[settings.level]) {
@@ -364,16 +364,25 @@ function hitPoints(){
       const m = map(l); pts.push({ x:m.x, y:m.y, r: kind === 'foot' ? R * 1.1 : R, color, kind });
     }
   });
-  if (pointer.down) pts.push({ x:pointer.x, y:pointer.y, r:R, color:'#ffffff', kind:'pointer' });
+  // 화면 터치·마우스: 누르고 있는 손가락마다, 그리고 아주 짧게 톡 친 자리도
+  for (const t of touches.values()) pts.push({ x:t.x, y:t.y, r:R, color:'#ffffff', kind:'pointer' });
+  for (const t of taps) pts.push({ x:t.x, y:t.y, r:R, color:'#ffffff', kind:'pointer' });
   return pts;
 }
 
 /* 마우스·터치 */
-const pointer = { x:0, y:0, down:false };
-canvas.addEventListener('pointerdown', e => { pointer.down = true; pointer.x = e.clientX; pointer.y = e.clientY; });
-canvas.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
-addEventListener('pointerup', () => pointer.down = false);
-addEventListener('pointercancel', () => pointer.down = false);
+const touches = new Map();   // 지금 화면을 누르고 있는 손가락들 (전자칠판·태블릿은 여러 손가락 가능)
+let taps = [];               // 다음 화면에서 꼭 확인할 '톡' 친 자리
+canvas.addEventListener('pointerdown', e => {
+  touches.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  taps.push({ x:e.clientX, y:e.clientY });
+});
+canvas.addEventListener('pointermove', e => {
+  const t = touches.get(e.pointerId); if (t) { t.x = e.clientX; t.y = e.clientY; }
+});
+const lift = e => touches.delete(e.pointerId);
+addEventListener('pointerup', lift);
+addEventListener('pointercancel', lift);
 
 /* ---------- 게임 상태 ---------- */
 let state = 'menu';            // menu | countdown | play | paused | result
@@ -618,8 +627,8 @@ function drawScene(dt){
   const playing = state !== 'menu' && state !== 'result';
   const camOn = camReady && video.readyState >= 2;
   const useCamOnly = settings.bg === 'camera' && playing && camOn;
-  // 1) 놀이공원 그림
-  const parkShown = !useCamOnly && drawPark();
+  // 1) 놀이공원 그림: 설명(처음) 화면에서는 숨겨 두고, 시작하기를 누르면 나타남
+  const parkShown = state !== 'menu' && !useCamOnly && drawPark();
   if (!parkShown && !useCamOnly) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#16406e'); g.addColorStop(1, '#0d2440');
@@ -737,6 +746,7 @@ function update(dt, realDt){
 
     if (left <= 0) endGame();
   }
+  taps = [];   // 톡 친 자리는 한 번만 확인 (일시정지 중에 친 것도 버림)
 
   bubbles = bubbles.filter(b => !b.dead && b.y > -b.r * 2);
   for (const p of parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.vx *= 0.98; }
