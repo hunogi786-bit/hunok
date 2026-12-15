@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-/* 레이아웃: 화면 전체 카메라 무대 + 위쪽 점수판 + 가운데 메뉴/결과 카드 */
+/* 레이아웃: 맨 위 제목 / 그 아래 왼쪽 놀이 화면 + 오른쪽 설정판 (한 화면) */
 :root{
   --night:#0d2440;
   --card:#fffdf7;
@@ -22,169 +22,216 @@
   --grape:#a862ea;
   --display:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --gap:clamp(8px,1.2vw,16px);
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--body)}
+body{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gap);padding:var(--gap)}
 [hidden]{display:none!important}
-#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #cam{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 
-/* 점수판 */
-.hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px;pointer-events:none;font-family:var(--display)}
-.pill{background:rgba(255,253,247,.94);border-radius:999px;padding:8px 22px;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;align-items:baseline;gap:10px;pointer-events:auto}
-.pill small{font-size:clamp(18px,2vw,26px);color:var(--muted)}
-.pill b{font-size:clamp(34px,4.6vw,60px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.05}
+/* 1) 맨 윗줄: 제목 */
+.top{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;padding:0 6px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,3.6vw,50px);margin:0;line-height:1.05;color:#fff;letter-spacing:-.01em}
+h1 span{color:var(--sun)}
+.sub{margin:0;color:#b9c8da;font-size:clamp(15px,1.4vw,19px)}
+
+/* 2) 아래: 놀이 화면 + 설정판 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,25vw,360px);gap:var(--gap);min-height:0}
+.layout.wide{grid-template-columns:minmax(0,1fr)}
+.layout.wide .panel{display:none}
+
+/* 놀이 화면 */
+.stage-wrap{position:relative;min-height:0;border-radius:22px;overflow:hidden;background:var(--night);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+.hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;pointer-events:none;font-family:var(--display)}
+.pill{background:rgba(255,253,247,.94);border-radius:999px;padding:6px 20px;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;align-items:baseline;gap:10px}
+.pill small{font-size:clamp(16px,1.7vw,24px);color:var(--muted)}
+.pill b{font-size:clamp(30px,3.9vw,56px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.05}
 .pill.time.warn b{color:var(--coral)}
 .mission{flex:1;display:flex;justify-content:center}
-.mission .pill{font-size:clamp(20px,2.8vw,38px);padding:10px 26px;align-items:center}
+.mission .pill{font-size:clamp(18px,2.4vw,34px);padding:8px 22px;align-items:center}
 .swatch{width:1.5em;height:1.5em;display:inline-block;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.tools{position:fixed;right:18px;bottom:16px;display:flex;gap:12px}
-.tools button{font-family:var(--display);font-size:clamp(22px,2.4vw,30px);border:0;border-radius:18px;padding:14px 24px;background:rgba(255,253,247,.9);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.tools button:focus-visible,.chip:focus-visible,.mode:focus-visible,.big:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 
-/* 큰 알림 */
-.banner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(40px,8vw,120px);color:#fff;-webkit-text-stroke:0.07em #1c2a3a;paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.3),0 0 30px rgba(0,0,0,.35);pointer-events:none;text-align:center;white-space:nowrap}
+.banner{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(40px,7vw,110px);color:#fff;-webkit-text-stroke:0.07em #1c2a3a;paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.3),0 0 30px rgba(0,0,0,.35);pointer-events:none;text-align:center;white-space:nowrap}
 .banner.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-.hint{position:fixed;left:50%;bottom:110px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:rgba(255,253,247,.95);font-family:var(--display);font-size:clamp(18px,2.4vw,30px);padding:10px 24px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.hint{position:absolute;left:50%;bottom:22px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:rgba(255,253,247,.95);font-family:var(--display);font-size:clamp(18px,2.2vw,28px);padding:10px 24px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 
-/* 메뉴·결과 카드 */
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,36,64,.28);overflow:auto}
-.card{background:var(--card);border-radius:28px;width:min(920px,100%);padding:clamp(18px,3vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.2);display:grid;gap:clamp(12px,2.2vh,22px);max-height:calc(100vh - 32px);overflow:auto}
-.title{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,72px);margin:0;line-height:1;color:var(--sea);letter-spacing:-.01em}
-h1 span{color:var(--coral)}
-.sub{margin:0;color:var(--muted);font-size:clamp(15px,1.7vw,19px)}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.mode{border:3px solid var(--line);background:#fff;border-radius:20px;padding:14px 12px;text-align:left;cursor:pointer;display:grid;gap:8px;font-family:var(--body);color:var(--ink);transition:transform .15s}
-.mode:hover{transform:translateY(-2px)}
-.mode[aria-pressed="true"]{border-color:var(--sea);box-shadow:0 0 0 4px rgba(58,134,255,.2)}
-.mode strong{font-family:var(--display);font-weight:400;font-size:24px}
-.mode span{font-size:14px;color:var(--muted);line-height:1.4}
-.ico{height:46px;position:relative}
-.ico i{position:absolute;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);color:#fff;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
-.opt{display:grid;gap:8px;align-content:start}
-.opt>span{font-family:var(--display);font-size:19px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;align-content:flex-start}
-.chip{font-family:var(--display);font-size:18px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer}
+/* 놀이 화면 가운데 카드 (시작 전 안내 · 결과) */
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}
+.center>.card{pointer-events:auto}
+.center.dim{background:rgba(13,36,64,.28)}
+.card{background:rgba(255,253,247,.96);border-radius:26px;width:min(560px,100%);padding:clamp(16px,2.4vw,30px);box-shadow:0 10px 0 rgba(0,0,0,.2);display:grid;gap:clamp(10px,1.6vh,16px);text-align:center;justify-items:center;max-height:100%;overflow:auto}
+.idle-mode{font-family:var(--display);font-size:clamp(30px,3.6vw,48px);color:var(--sea);line-height:1.1}
+.idle-desc{margin:0;font-size:clamp(17px,1.7vw,22px);line-height:1.5}
+.idle-tip{margin:0;font-size:clamp(14px,1.3vw,17px);color:var(--muted)}
+.stars{font-size:clamp(50px,7vw,90px);letter-spacing:.08em;line-height:1}
+.stars .on{color:var(--sun);text-shadow:0 4px 0 #d9a21c}.stars .off{color:#e3ddcf}
+.score-big{font-family:var(--display);font-size:clamp(54px,8vw,110px);line-height:1;color:var(--sea)}
+.result p{margin:0;font-size:clamp(17px,1.7vw,21px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+.big{font-family:var(--display);font-size:clamp(24px,2.4vw,32px);border:0;border-radius:20px;padding:12px 30px;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 6px 0 #c63c41}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c63c41}
+.big.alt{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.peek{position:absolute;right:12px;bottom:12px;font-family:var(--display);font-size:20px;border:0;border-radius:16px;padding:10px 18px;background:rgba(255,253,247,.92);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+
+/* 설정판 */
+.panel{background:var(--card);border-radius:22px;padding:12px 14px 0;display:flex;flex-direction:column;gap:9px;overflow:auto;min-height:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0}
+.hide-btn{font-family:var(--display);font-size:16px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
+.group{display:grid;gap:5px}
+.group>span{font-family:var(--display);font-size:18px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{border:3px solid var(--line);background:#fff;border-radius:14px;padding:6px 6px;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:var(--display);font-size:18px;color:var(--ink);text-align:left;line-height:1.1}
+.mode[aria-pressed="true"]{border-color:var(--sea);background:#eef4ff;box-shadow:0 0 0 3px rgba(58,134,255,.2)}
+.ico{height:30px;width:76px;position:relative;zoom:.62;flex:none}
+.ico i{position:absolute;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--display);font-size:17px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.status{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--muted);min-width:0}
+.later{margin:0;font-size:14px;color:#9a5b00;background:#fff4d6;border-radius:10px;padding:6px 10px}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);line-height:1.4}
 .dot{width:12px;height:12px;border-radius:50%;background:#c9c2b2;flex:none}
 .dot.ok{background:var(--mint)}.dot.wait{background:var(--sun);animation:blink 1s infinite}.dot.bad{background:var(--coral)}
 @keyframes blink{50%{opacity:.3}}
-.big{font-family:var(--display);font-size:clamp(24px,3vw,34px);border:0;border-radius:20px;padding:14px 34px;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 6px 0 #c63c41}
-.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c63c41}
-.big.alt{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}
-.note{font-size:14px;color:var(--muted);margin:0;line-height:1.6;border-top:2px dashed var(--line);padding-top:14px}
-.result{text-align:center;justify-items:center;width:min(620px,100%)}
-.stars{font-size:clamp(56px,9vw,96px);letter-spacing:.08em;line-height:1}
-.stars .on{color:var(--sun);text-shadow:0 4px 0 #d9a21c}.stars .off{color:#e3ddcf}
-.score-big{font-family:var(--display);font-size:clamp(60px,10vw,120px);line-height:1;color:var(--sea)}
-.result p{margin:0;font-size:20px}
-.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-@media (max-width:760px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.opts{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.banner.pop{animation:none}.mode{transition:none}}
+/* 시작·일시정지·멈추기는 설정판 맨 아래에 늘 붙어 있음 (스크롤해도 보임) */
+.dock{position:sticky;bottom:0;margin:auto -14px 0;padding:10px 14px 14px;background:var(--card);border-top:2px solid var(--line);display:grid;gap:8px;z-index:1}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.controls .big{grid-column:1/-1;width:100%}
+.ctl{font-family:var(--display);font-size:18px;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:8px 4px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.ctl:disabled{opacity:.4;cursor:default}
+.note{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+
+/* 좁은 화면(세로 태블릿·휴대폰): 설정판을 놀이 화면 아래로 */
+@media (max-width:860px){
+  html,body{overflow:auto;height:auto}
+  body{display:block}
+  .top{margin-bottom:var(--gap)}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .stage-wrap{height:min(70vh,72vw);min-height:300px}
+  .panel{overflow:visible}
+  .dock{position:static}
+}
+@media (prefers-reduced-motion:reduce){.banner.pop{animation:none}}
 </style>
 </head>
 <body>
 <video id="cam" playsinline muted></video>
-<canvas id="stage"></canvas>
 
-<div class="hud" id="hud" hidden>
-  <div class="pill"><small>점수</small><b id="score">0</b></div>
-  <div class="mission"><div class="pill" id="mission" hidden></div></div>
-  <div class="pill time" id="timePill"><small>남은 시간</small><b id="time">60</b></div>
-</div>
-<div class="tools" id="tools" hidden>
-  <button id="btnPause" type="button">일시정지 (Space)</button>
-  <button id="btnMenu" type="button">처음으로</button>
-  <button id="btnFull" type="button">전체화면</button>
-</div>
-<div class="banner" id="banner" hidden></div>
-<div class="hint" id="hint" hidden>카메라에 몸이 보이도록 뒤로 서 주세요</div>
+<!-- 1) 맨 윗줄: 제목 -->
+<header class="top">
+  <h1>비눗방울 <span>팡팡</span></h1>
+  <p class="sub">손을 뻗어서 화면 속 방울을 터뜨려요 · 최대 4명까지 같이</p>
+</header>
 
-<!-- 메뉴 -->
-<div class="overlay" id="menu">
-  <div class="card">
-    <div class="title">
-      <h1>비눗방울 <span>팡팡</span></h1>
-      <p class="sub">손과 발을 뻗어서 화면 속 방울을 터뜨려요. 최대 4명까지 같이 할 수 있어요.</p>
+<main class="layout" id="layout">
+  <!-- 2) 왼쪽: 놀이 화면 -->
+  <section class="stage-wrap" id="stageWrap" aria-label="놀이 화면">
+    <canvas id="stage"></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="pill"><small>점수</small><b id="score">0</b></div>
+      <div class="mission"><div class="pill" id="mission" hidden></div></div>
+      <div class="pill time" id="timePill"><small>남은 시간</small><b id="time">60</b></div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <div class="hint" id="hint" hidden>카메라에 몸이 보이도록 뒤로 서 주세요</div>
+
+    <!-- 시작 전 안내 -->
+    <div class="center" id="idle">
+      <div class="card">
+        <div class="idle-mode" id="idleMode">자유 팡팡</div>
+        <p class="idle-desc" id="idleDesc"></p>
+        <button class="big" id="btnGo" type="button">시작하기</button>
+        <p class="idle-tip" id="idleTip">설정판에서 놀이·시간·속도를 고를 수 있어요</p>
+      </div>
     </div>
 
-    <div class="modes" role="group" aria-label="놀이 고르기">
-      <button class="mode" type="button" data-mode="free" aria-pressed="true">
-        <div class="ico"><i style="left:4px;top:8px;width:34px;height:34px;background:#3a86ff"></i><i style="left:34px;top:0;width:24px;height:24px;background:#ff5a5f"></i><i style="left:52px;top:18px;width:28px;height:28px;background:#ffc93c"></i></div>
-        <strong>자유 팡팡</strong><span>올라오는 방울을 모두 터뜨려요. 금색 방울은 3점!</span>
-      </button>
-      <button class="mode" type="button" data-mode="color" aria-pressed="false">
-        <div class="ico"><i style="left:4px;top:6px;width:36px;height:36px;background:#ff5a5f;outline:4px solid #1c2a3a"></i><i style="left:46px;top:12px;width:26px;height:26px;background:#3ccf6e;opacity:.5"></i><i style="left:74px;top:4px;width:22px;height:22px;background:#3a86ff;opacity:.5"></i></div>
-        <strong>색깔 미션</strong><span>선생님(화면)이 말한 색깔만! 틀리면 1점 빠져요.</span>
-      </button>
-      <button class="mode" type="button" data-mode="number" aria-pressed="false">
-        <div class="ico"><i style="left:2px;top:10px;width:32px;height:32px;background:#a862ea">1</i><i style="left:36px;top:0;width:32px;height:32px;background:#22b8a7">2</i><i style="left:70px;top:12px;width:32px;height:32px;background:#3a86ff">3</i></div>
-        <strong>숫자 순서</strong><span>1부터 차례대로 터뜨려요. 한 판 끝내면 보너스!</span>
-      </button>
-      <button class="mode" type="button" data-mode="bomb" aria-pressed="false">
-        <div class="ico"><i style="left:4px;top:8px;width:34px;height:34px;background:#3a86ff"></i><i style="left:40px;top:6px;width:36px;height:36px;background:#2a2f36">!</i><i style="left:78px;top:14px;width:26px;height:26px;background:#ffc93c"></i></div>
-        <strong>폭탄 조심</strong><span>검은 폭탄은 피하고 방울만 터뜨려요. 폭탄은 3점 빠져요.</span>
-      </button>
+    <!-- 결과 -->
+    <div class="center dim" id="result" hidden>
+      <div class="card result">
+        <div class="stars" id="stars"></div>
+        <div class="score-big" id="finalScore">0</div>
+        <p id="finalText"></p>
+        <div class="row">
+          <button class="big" id="btnAgain" type="button">한 번 더!</button>
+          <button class="big alt" id="btnHome" type="button">설정 바꾸기</button>
+        </div>
+      </div>
     </div>
 
-    <div class="opts">
-      <div class="opt"><span>놀이 시간</span>
-        <div class="chips" data-group="time">
-          <button class="chip" type="button" data-value="30">30초</button>
-          <button class="chip" type="button" data-value="60">1분</button>
-          <button class="chip" type="button" data-value="90">1분 30초</button>
-          <button class="chip" type="button" data-value="120">2분</button>
-        </div></div>
-      <div class="opt"><span>방울 속도</span>
-        <div class="chips" data-group="level">
-          <button class="chip" type="button" data-value="slow">느리게</button>
-          <button class="chip" type="button" data-value="normal">보통</button>
-          <button class="chip" type="button" data-value="fast">빠르게</button>
-        </div></div>
-      <div class="opt"><span>발로도 터뜨리기</span>
-        <div class="chips" data-group="feet">
-          <button class="chip" type="button" data-value="on">켜기</button>
-          <button class="chip" type="button" data-value="off">끄기 (손만)</button>
-        </div></div>
-      <div class="opt"><span>배경</span>
-        <div class="chips" data-group="bg">
-          <button class="chip" type="button" data-value="park">놀이공원 + 내 모습</button>
-          <button class="chip" type="button" data-value="camera">카메라 화면만</button>
-        </div></div>
-      <div class="opt"><span>소리와 음성 안내</span>
-        <div class="chips" data-group="sound">
-          <button class="chip" type="button" data-value="on">켜기</button>
-          <button class="chip" type="button" data-value="off">끄기</button>
-        </div></div>
+    <button class="peek" id="btnShowPanel" type="button" hidden>⚙ 설정 보이기</button>
+  </section>
+
+  <!-- 3) 오른쪽: 설정판 -->
+  <aside class="panel" id="panel" aria-label="설정">
+    <div class="panel-head">
+      <h2>설정</h2>
+      <button class="hide-btn" id="btnHidePanel" type="button" title="놀이 화면을 더 크게">숨기기 ▶</button>
     </div>
 
-    <div class="foot">
-      <div class="status"><span class="dot wait" id="camDot"></span><span id="camText">카메라와 몸 인식 준비 중…</span></div>
-      <button class="big" id="btnStart" type="button">시작하기</button>
+    <div class="group"><span>놀이 고르기</span>
+      <div class="modes" role="group" aria-label="놀이 고르기">
+        <button class="mode" type="button" data-mode="free" aria-pressed="true">
+          <div class="ico"><i style="left:2px;top:4px;width:24px;height:24px;background:#3a86ff"></i><i style="left:24px;top:0;width:18px;height:18px;background:#ff5a5f"></i><i style="left:42px;top:10px;width:20px;height:20px;background:#ffc93c"></i></div>
+          자유 팡팡</button>
+        <button class="mode" type="button" data-mode="color" aria-pressed="false">
+          <div class="ico"><i style="left:2px;top:3px;width:24px;height:24px;background:#ff5a5f;outline:3px solid #1c2a3a"></i><i style="left:32px;top:6px;width:18px;height:18px;background:#3ccf6e;opacity:.5"></i><i style="left:54px;top:2px;width:16px;height:16px;background:#3a86ff;opacity:.5"></i></div>
+          색깔 미션</button>
+        <button class="mode" type="button" data-mode="number" aria-pressed="false">
+          <div class="ico"><i style="left:0;top:6px;width:22px;height:22px;background:#a862ea">1</i><i style="left:26px;top:0;width:22px;height:22px;background:#22b8a7">2</i><i style="left:52px;top:7px;width:22px;height:22px;background:#3a86ff">3</i></div>
+          숫자 순서</button>
+        <button class="mode" type="button" data-mode="bomb" aria-pressed="false">
+          <div class="ico"><i style="left:2px;top:5px;width:22px;height:22px;background:#3a86ff"></i><i style="left:28px;top:3px;width:25px;height:25px;background:#2a2f36">!</i><i style="left:56px;top:9px;width:18px;height:18px;background:#ffc93c"></i></div>
+          폭탄 조심</button>
+      </div>
     </div>
+
+    <div class="group"><span>놀이 시간</span>
+      <div class="chips" data-group="time">
+        <button class="chip" type="button" data-value="30">30초</button>
+        <button class="chip" type="button" data-value="60">1분</button>
+        <button class="chip" type="button" data-value="90">1분 30초</button>
+        <button class="chip" type="button" data-value="120">2분</button>
+      </div></div>
+    <p class="later" id="laterNote" hidden>놀이와 시간은 다음 판부터 바뀌어요</p>
+    <div class="group"><span>방울 속도</span>
+      <div class="chips" data-group="level">
+        <button class="chip" type="button" data-value="slow">느리게</button>
+        <button class="chip" type="button" data-value="normal">보통</button>
+        <button class="chip" type="button" data-value="fast">빠르게</button>
+      </div></div>
+    <div class="group"><span>배경</span>
+      <div class="chips" data-group="bg">
+        <button class="chip" type="button" data-value="park">놀이공원 + 내 모습</button>
+        <button class="chip" type="button" data-value="camera">카메라 화면만</button>
+      </div></div>
+    <div class="group"><span>소리와 음성 안내</span>
+      <div class="chips" data-group="sound">
+        <button class="chip" type="button" data-value="on">켜기</button>
+        <button class="chip" type="button" data-value="off">끄기</button>
+      </div></div>
+
     <p class="note">카메라에서 2~3m 떨어져 머리부터 무릎까지 보이게 서 주세요. 영상은 이 컴퓨터 안에서만 처리되고 저장되거나 전송되지 않아요.
-      카메라가 없으면 마우스나 터치로도 해볼 수 있어요. 단축키: Enter 시작 · Space 일시정지 · F 전체화면</p>
-  </div>
-</div>
+      화면을 손가락이나 마우스로 눌러도 터져요. 단축키: Enter 시작 · Space 일시정지 · F 전체화면</p>
 
-<!-- 결과 -->
-<div class="overlay" id="result" hidden>
-  <div class="card result">
-    <div class="stars" id="stars"></div>
-    <div class="score-big" id="finalScore">0</div>
-    <p id="finalText"></p>
-    <div class="row">
-      <button class="big" id="btnAgain" type="button">한 번 더!</button>
-      <button class="big alt" id="btnHome" type="button">다른 놀이 고르기</button>
+    <div class="dock">
+      <div class="status"><span class="dot wait" id="camDot"></span><span id="camText">카메라와 몸 인식 준비 중…</span></div>
+      <div class="controls">
+        <button class="big" id="btnStart" type="button">시작하기</button>
+        <button class="ctl" id="btnPause" type="button" disabled>일시정지</button>
+        <button class="ctl" id="btnStop" type="button" disabled>멈추기</button>
+        <button class="ctl" id="btnFull" type="button">전체화면</button>
+      </div>
     </div>
-  </div>
-</div>
+  </aside>
+</main>
 
 <script type="module">
 const VISION_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
@@ -193,10 +240,11 @@ const MODEL_URL  = "https://storage.googleapis.com/mediapipe-models/pose_landmar
 
 const $ = s => document.querySelector(s);
 const canvas = $('#stage'), ctx = canvas.getContext('2d');
+const stageWrap = $('#stageWrap');
 const video = $('#cam');
 
 /* ---------- 설정 ---------- */
-const settings = { mode:'free', time:'60', level:'normal', feet:'on', sound:'on', bg:'park' };
+const settings = { mode:'free', time:'60', level:'normal', sound:'on', bg:'park' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('bubblepop') || '{}')); } catch(e) {}
 function saveSettings(){ try { localStorage.setItem('bubblepop', JSON.stringify(settings)); } catch(e) {} }
 
@@ -206,10 +254,28 @@ function syncMenu(){
     g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.value === settings[g.dataset.group]));
   });
 }
-document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { settings.mode = b.dataset.mode; saveSettings(); syncMenu(); }));
+/* 놀이마다 한 줄 설명 (시작 전 안내 카드에 보임) */
+const MODE_INFO = {
+  free:   ['자유 팡팡', '올라오는 방울을 모두 터뜨려요. 금색 방울은 3점!'],
+  color:  ['색깔 미션', '화면이 말한 색깔 방울만 터뜨려요. 틀리면 1점 빠져요.'],
+  number: ['숫자 순서', '1부터 차례대로 터뜨려요. 한 판 끝내면 보너스 5점!'],
+  bomb:   ['폭탄 조심', '검은 폭탄은 피하고 방울만 터뜨려요. 폭탄은 3점 빠져요.'],
+};
+function syncIdle(){
+  const [name, desc] = MODE_INFO[settings.mode] || MODE_INFO.free;
+  $('#idleMode').textContent = name; $('#idleDesc').textContent = desc;
+}
+/* 놀이 중에 놀이·시간을 바꾸면 다음 판부터 (속도·배경·소리는 바로 바뀜) */
+const inGame = () => state === 'countdown' || state === 'play' || state === 'paused';
+function syncLater(){
+  $('#laterNote').hidden = !(inGame() && (settings.mode !== game.mode || settings.time !== game.time));
+}
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => {
+  settings.mode = b.dataset.mode; saveSettings(); syncMenu(); syncIdle(); syncLater();
+}));
 document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
-  settings[g.dataset.group] = c.dataset.value; saveSettings(); syncMenu();
+  settings[g.dataset.group] = c.dataset.value; saveSettings(); syncMenu(); syncLater();
 }));
 syncMenu();
 
@@ -249,10 +315,12 @@ const PLAYER_COLORS = ['#ffd02e','#ff7ab6','#4de8d4','#9fd0ff'];
 let W = 0, H = 0, DPR = 1, U = 1;
 function resize(){
   DPR = Math.min(2, window.devicePixelRatio || 1);
-  W = innerWidth; H = innerHeight; U = Math.min(W, H);
+  W = Math.max(1, stageWrap.clientWidth); H = Math.max(1, stageWrap.clientHeight); U = Math.min(W, H);
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
+/* 놀이 화면 크기가 바뀌면(창 크기, 설정판 숨기기, 전체화면) 다시 맞춤 */
+if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stageWrap);
 addEventListener('resize', resize); resize();
 
 /* ---------- 소리 ---------- */
@@ -345,7 +413,7 @@ function detect(now){
   lastVideoTime = video.currentTime;
   try { poses = landmarker.detectForVideo(video, now).landmarks || []; } catch(e) { poses = []; }
 }
-/* 손(검지 끝, 없으면 손목)과 발(발끝, 없으면 발목) 좌표 */
+/* 손(검지 끝, 없으면 손목) 좌표. 발로는 터뜨리지 않음 */
 function hitPoints(){
   const pts = [], r = videoRect(), R = U * 0.04;
   const map = l => ({ x: r.x + (1 - l.x) * r.w, y: r.y + l.y * r.h });
@@ -358,10 +426,9 @@ function hitPoints(){
   poses.forEach((p, i) => {
     const color = PLAYER_COLORS[i % PLAYER_COLORS.length];
     const parts = [[19,15,'hand'],[20,16,'hand']];
-    if (settings.feet === 'on') parts.push([31,27,'foot'],[32,28,'foot']);
     for (const [a, b, kind] of parts) {
       const l = pick(p, a, b); if (!l) continue;
-      const m = map(l); pts.push({ x:m.x, y:m.y, r: kind === 'foot' ? R * 1.1 : R, color, kind });
+      const m = map(l); pts.push({ x:m.x, y:m.y, r:R, color, kind });
     }
   });
   // 화면 터치·마우스: 누르고 있는 손가락마다, 그리고 아주 짧게 톡 친 자리도
@@ -373,12 +440,15 @@ function hitPoints(){
 /* 마우스·터치 */
 const touches = new Map();   // 지금 화면을 누르고 있는 손가락들 (전자칠판·태블릿은 여러 손가락 가능)
 let taps = [];               // 다음 화면에서 꼭 확인할 '톡' 친 자리
+/* 화면(창) 좌표 → 놀이 화면 안 좌표 */
+const local = e => { const b = canvas.getBoundingClientRect(); return { x:e.clientX - b.left, y:e.clientY - b.top }; };
 canvas.addEventListener('pointerdown', e => {
-  touches.set(e.pointerId, { x:e.clientX, y:e.clientY });
-  taps.push({ x:e.clientX, y:e.clientY });
+  const p = local(e);
+  touches.set(e.pointerId, p);
+  taps.push({ x:p.x, y:p.y });
 });
 canvas.addEventListener('pointermove', e => {
-  const t = touches.get(e.pointerId); if (t) { t.x = e.clientX; t.y = e.clientY; }
+  const t = touches.get(e.pointerId); if (t) Object.assign(t, local(e));
 });
 const lift = e => touches.delete(e.pointerId);
 addEventListener('pointerup', lift);
@@ -390,6 +460,10 @@ let bubbles = [], parts = [], texts = [], rings = [];
 let score = 0, popped = 0, elapsed = 0, spawnT = 0, flash = 0;
 let target = 0, targetT = 0, nextNum = 1, roundsDone = 0, roundWait = 0;
 let noBodyT = 0, lastTick = -1;
+let roundCount = 6;            // 지금 숫자 판의 숫자 개수 (도중에 속도를 바꿔도 안 꼬이게)
+/* 지금 하고 있는 판의 놀이·시간 (놀이 중에 설정판에서 바꿔도 다음 판부터 적용) */
+const game = { mode: settings.mode, time: settings.time };
+syncIdle();
 
 const L = () => LEVELS[settings.level];
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -397,9 +471,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 function spawnRising(){
   const lv = L(), r = U * lv.r * rand(0.85, 1.15);
   let kind = 'normal', ci = randColor();
-  if (settings.mode === 'free' && Math.random() < 0.08) { kind = 'gold'; ci = 2; }
-  if (settings.mode === 'bomb' && Math.random() < 0.28) kind = 'bomb';
-  if (settings.mode === 'color') ci = Math.random() < 0.45 ? target : randMission();
+  if (game.mode === 'free' && Math.random() < 0.08) { kind = 'gold'; ci = 2; }
+  if (game.mode === 'bomb' && Math.random() < 0.28) kind = 'bomb';
+  if (game.mode === 'color') ci = Math.random() < 0.45 ? target : randMission();
   const color = COLORS[ci].hex;
   bubbles.push({
     x: rand(r + W * 0.04, W - r - W * 0.04), y: H + r, r,
@@ -409,7 +483,7 @@ function spawnRising(){
 }
 
 function startNumberRound(){
-  const n = L().numCount, r = U * L().r * 1.05, placed = [];
+  const n = roundCount = L().numCount, r = U * L().r * 1.05, placed = [];
   for (let k = 1; k <= n; k++) {
     let x, y, tries = 0;
     do {
@@ -424,14 +498,14 @@ function startNumberRound(){
 
 function setMission(){
   const m = $('#mission');
-  if (settings.mode === 'color') {
+  if (game.mode === 'color') {
     const c = COLORS[target];
     m.innerHTML = `<img class="swatch" src="${c.src}" alt="">${c.name} 방울만!`;
     m.hidden = false;
-  } else if (settings.mode === 'number') {
+  } else if (game.mode === 'number') {
     m.innerHTML = `다음 숫자 <b style="font-size:1.3em;color:var(--coral);font-weight:400">${nextNum}</b>`;
     m.hidden = false;
-  } else if (settings.mode === 'bomb') {
+  } else if (game.mode === 'bomb') {
     m.textContent = '폭탄은 피해요!'; m.hidden = false;
   } else m.hidden = true;
 }
@@ -455,42 +529,43 @@ function resetGame(){
   bubbles = []; parts = []; texts = []; rings = [];
   score = 0; popped = 0; elapsed = 0; spawnT = 0; flash = 0; roundsDone = 0; roundWait = 0; noBodyT = 0; lastTick = -1;
   $('#score').textContent = '0';
-  $('#time').textContent = settings.time;
+  $('#time').textContent = game.time;
   $('#timePill').classList.remove('warn');
 }
 
 let cdTimers = [];
 function startGame(){
   initAudio();
+  game.mode = settings.mode; game.time = settings.time;
   resetGame();
-  $('#menu').hidden = true; $('#result').hidden = true;
-  $('#hud').hidden = false; $('#tools').hidden = false; $('#mission').hidden = true;
-  $('#btnPause').textContent = '일시정지 (Space)';
+  $('#idle').hidden = true; $('#result').hidden = true; $('#hint').hidden = true;
+  $('#hud').hidden = false; $('#mission').hidden = true;
   state = 'countdown';
+  syncControls();
   cdTimers.forEach(clearTimeout); cdTimers = [];
   const steps = ['3', '2', '1', '시작!'];
   steps.forEach((s, i) => cdTimers.push(setTimeout(() => {
     if (state !== 'countdown') return;
     banner(s, i === 3 ? 700 : 0); sBeep(i === 3);
     if (i === 3) {
-      state = 'play';
-      if (settings.mode === 'color') { target = 0; setTimeout(() => newColorTarget(true), 750); }
-      if (settings.mode === 'number') startNumberRound();
-      if (settings.mode === 'bomb') say('폭탄은 피하고 방울만 터뜨려요!');
+      state = 'play'; syncControls();
+      if (game.mode === 'color') { target = 0; setTimeout(() => newColorTarget(true), 750); }
+      if (game.mode === 'number') startNumberRound();
+      if (game.mode === 'bomb') say('폭탄은 피하고 방울만 터뜨려요!');
       setMission();
     }
   }, i * 900)));
 }
 
 function endGame(){
-  state = 'result'; sEnd();
-  $('#hud').hidden = true; $('#tools').hidden = true; $('#hint').hidden = true; $('#banner').hidden = true;
-  const perMin = score / (Number(settings.time) / 60);
+  state = 'result'; sEnd(); syncControls();
+  $('#hud').hidden = true; $('#hint').hidden = true; $('#banner').hidden = true;
+  const perMin = score / (Number(game.time) / 60);
   const stars = perMin >= 22 ? 3 : perMin >= 10 ? 2 : 1;
   $('#stars').innerHTML = [0,1,2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('');
   $('#finalScore').textContent = score + '점';
   let t = `방울을 ${popped}개 터뜨렸어요!`;
-  if (settings.mode === 'number') t = `숫자 판을 ${roundsDone}번 끝냈어요! (방울 ${popped}개)`;
+  if (game.mode === 'number') t = `숫자 판을 ${roundsDone}번 끝냈어요! (방울 ${popped}개)`;
   t += stars === 3 ? ' 최고예요!' : stars === 2 ? ' 아주 잘했어요!' : ' 잘했어요! 한 번 더 해 볼까요?';
   $('#finalText').textContent = t;
   $('#result').hidden = false;
@@ -500,30 +575,53 @@ function endGame(){
 function goMenu(){
   state = 'menu'; cdTimers.forEach(clearTimeout);
   bubbles = []; parts = []; texts = []; rings = [];
-  $('#hud').hidden = true; $('#tools').hidden = true; $('#hint').hidden = true; $('#banner').hidden = true; $('#result').hidden = true;
-  $('#menu').hidden = false;
+  $('#hud').hidden = true; $('#hint').hidden = true; $('#banner').hidden = true; $('#result').hidden = true;
+  $('#idle').hidden = false; syncIdle(); syncControls();
   try { speechSynthesis.cancel(); } catch(e) {}
 }
 
 function togglePause(){
-  if (state === 'play') { state = 'paused'; banner('잠깐 멈춤', 0); $('#btnPause').textContent = '계속하기 (Space)'; }
-  else if (state === 'paused') { state = 'play'; $('#banner').hidden = true; $('#btnPause').textContent = '일시정지 (Space)'; }
+  if (state === 'play') { state = 'paused'; banner('잠깐 멈춤', 0); }
+  else if (state === 'paused') { state = 'play'; $('#banner').hidden = true; }
+  syncControls();
 }
 function toggleFull(){
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else document.documentElement.requestFullscreen?.().catch(() => {});
 }
+/* 설정판 버튼들의 글씨와 누를 수 있는지를 지금 상태에 맞춤 */
+function syncControls(){
+  const g = inGame();
+  $('#btnStart').textContent = g ? '처음부터 다시' : state === 'result' ? '한 번 더!' : '시작하기';
+  $('#btnPause').disabled = !(state === 'play' || state === 'paused');
+  $('#btnPause').textContent = state === 'paused' ? '계속하기' : '일시정지';
+  $('#btnStop').disabled = !(g || state === 'result');
+  $('#btnFull').textContent = document.fullscreenElement ? '전체화면 끄기' : '전체화면';
+  syncLater();
+}
+function setPanel(show){
+  $('#layout').classList.toggle('wide', !show);
+  $('#btnShowPanel').hidden = show;
+  try { localStorage.setItem('bubblepop-panel', show ? 'show' : 'hide'); } catch(e) {}
+  resize();
+}
 
 $('#btnStart').addEventListener('click', startGame);
+$('#btnGo').addEventListener('click', startGame);
 $('#btnAgain').addEventListener('click', startGame);
 $('#btnHome').addEventListener('click', goMenu);
-$('#btnMenu').addEventListener('click', goMenu);
+$('#btnStop').addEventListener('click', goMenu);
 $('#btnPause').addEventListener('click', togglePause);
 $('#btnFull').addEventListener('click', toggleFull);
+$('#btnHidePanel').addEventListener('click', () => setPanel(false));
+$('#btnShowPanel').addEventListener('click', () => setPanel(true));
+document.addEventListener('fullscreenchange', syncControls);
+try { if (localStorage.getItem('bubblepop-panel') === 'hide') setPanel(false); } catch(e) {}
 addEventListener('keydown', e => {
+  const onButton = e.target.closest && e.target.closest('button');
   if (e.code === 'Space') { e.preventDefault(); togglePause(); }
-  else if (e.key === 'Enter' && (state === 'menu' || state === 'result')) { e.preventDefault(); startGame(); }
-  else if (e.key === 'f' || e.key === 'F') toggleFull();
+  else if (e.key === 'Enter' && !onButton && (state === 'menu' || state === 'result')) { e.preventDefault(); startGame(); }
+  else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) toggleFull();
 });
 
 /* ---------- 효과 ---------- */
@@ -543,7 +641,7 @@ function popBubble(b, pt){
     burst(b.x, b.y, '#ff7b22', 26, 1.4); burst(b.x, b.y, '#2a2f36', 10, 1);
     addScore(-3); floatText(b.x, b.y, '-3', '#ff4d55'); flash = 1; sBomb(); return;
   }
-  if (settings.mode === 'color' && b.ci !== target) {
+  if (game.mode === 'color' && b.ci !== target) {
     burst(b.x, b.y, b.color, 8, 0.6); addScore(-1); floatText(b.x, b.y, '앗! -1', '#ff4d55'); sWrong(); return;
   }
   const pts = b.kind === 'gold' ? 3 : 1;
@@ -672,7 +770,7 @@ function drawScene(dt){
     ctx.fillText(t.text, t.x, t.y - k * U * 0.08);
   }
 
-  // 손·발 표시
+  // 손 표시
   if (state === 'play' || state === 'countdown' || state === 'paused') {
     for (const p of hitPoints()) {
       ctx.save();
@@ -704,18 +802,18 @@ function update(dt, realDt){
 
   if (playing) {
     elapsed += realDt;
-    const left = Math.max(0, Number(settings.time) - elapsed);
+    const left = Math.max(0, Number(game.time) - elapsed);
     const secs = Math.ceil(left);
     $('#time').textContent = secs;
     $('#timePill').classList.toggle('warn', left <= 5);
     if (left <= 5 && secs !== lastTick && secs > 0) { lastTick = secs; sBeep(false); }
 
-    if (settings.mode === 'number') {
+    if (game.mode === 'number') {
       if (roundWait > 0) { roundWait -= dt; if (roundWait <= 0) { startNumberRound(); setMission(); } }
     } else {
       spawnT += dt;
       if (spawnT >= L().every && bubbles.length < L().max) { spawnT = 0; spawnRising(); }
-      if (settings.mode === 'color') { targetT += dt; if (targetT > 11) newColorTarget(false); }
+      if (game.mode === 'color') { targetT += dt; if (targetT > 11) newColorTarget(false); }
     }
 
     // 충돌
@@ -727,7 +825,7 @@ function update(dt, realDt){
           if (b.kind === 'number') {
             if (b.num === nextNum) {
               popBubble(b, p); nextNum++;
-              if (nextNum > L().numCount) {
+              if (nextNum > roundCount) {
                 roundsDone++; addScore(5); banner('한 판 성공! +5', 1200); say('성공!'); sGold(); roundWait = 1.2;
               }
               setMission();
