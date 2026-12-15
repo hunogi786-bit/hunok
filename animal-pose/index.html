@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동물 흉내 따라하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 맨 위 제목 / 그 아래 왼쪽 놀이 화면 + 오른쪽 설정판 (한 화면) */
+:root{
+  --night:#0f2a22;
+  --card:#fffdf7;
+  --ink:#1c2a3a;
+  --muted:#5f6d7c;
+  --line:#e6e0d2;
+  --sun:#ffc93c;
+  --coral:#ff5a5f;
+  --mint:#22b8a7;
+  --leaf:#3ccf6e;
+  --sea:#3a86ff;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --gap:clamp(8px,1.2vw,16px);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--body)}
+body{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gap);padding:var(--gap)}
+[hidden]{display:none!important}
+#cam{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+
+/* 1) 제목 */
+.top{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;padding:0 6px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,3.6vw,50px);margin:0;line-height:1.05;color:#fff}
+h1 span{color:var(--sun)}
+.sub{margin:0;color:#bfd6c8;font-size:clamp(15px,1.4vw,19px)}
+
+/* 2) 놀이 화면 + 설정판 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,420px);gap:var(--gap);min-height:0}
+.layout.wide{grid-template-columns:minmax(0,1fr)}
+.layout.wide .panel{display:none}
+.stage-wrap{position:relative;min-height:0;border-radius:22px;overflow:hidden;background:var(--night);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;pointer-events:none;font-family:var(--display)}
+.pill{background:rgba(255,253,247,.94);border-radius:999px;padding:6px 20px;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;align-items:baseline;gap:10px}
+.pill small{font-size:clamp(16px,1.7vw,24px);color:var(--muted)}
+.pill b{font-size:clamp(28px,3.6vw,52px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.05}
+.pill .st{color:#e0a400}
+.pill.time.warn b{color:var(--coral)}
+.hud .mid{flex:1;display:flex;justify-content:center;gap:10px}
+
+/* 따라 할 자세 카드 (왼쪽 아래) */
+.guide{position:absolute;left:14px;bottom:14px;width:clamp(150px,19vw,250px);background:rgba(255,253,247,.95);border-radius:22px;padding:10px 12px 12px;display:grid;justify-items:center;gap:2px;box-shadow:0 6px 0 rgba(0,0,0,.2);pointer-events:none}
+.guide canvas{width:100%;aspect-ratio:1/1;display:block}
+.guide b{font-family:var(--display);font-weight:400;font-size:clamp(26px,2.8vw,40px);line-height:1}
+.guide span{font-size:clamp(14px,1.3vw,18px);text-align:center;line-height:1.35}
+
+/* 이야기 카드 (동물이 나올 때) */
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}
+.center>.card{pointer-events:auto}
+.center.dim{background:rgba(10,30,24,.45)}
+.card{background:rgba(255,253,247,.97);border-radius:26px;width:min(640px,100%);padding:clamp(16px,2.4vw,30px);box-shadow:0 10px 0 rgba(0,0,0,.2);display:grid;gap:clamp(8px,1.4vh,14px);text-align:center;justify-items:center;max-height:100%;overflow:auto}
+.story-row{display:flex;align-items:center;gap:clamp(10px,2vw,24px);text-align:left}
+.story-row canvas{width:clamp(120px,16vw,200px);aspect-ratio:1/1;flex:none}
+.story-name{font-family:var(--display);font-size:clamp(34px,4.4vw,60px);line-height:1}
+.story-text{margin:0;font-size:clamp(18px,1.9vw,26px);line-height:1.5}
+
+/* 따라 하기 막대 */
+.meter{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(52%,560px);height:38px;background:rgba(255,253,247,.92);border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.2);pointer-events:none}
+.meter i{position:absolute;left:5px;top:5px;bottom:5px;width:0;border-radius:999px;background:linear-gradient(90deg,#7be39a,#22b8a7);transition:width .12s linear}
+.meter em{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:30px;color:#d8d2c3;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.meter em.on{color:var(--sun);text-shadow:0 2px 0 #c58f00}
+
+.banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(40px,6.6vw,104px);color:#fff;-webkit-text-stroke:0.07em #1c2a3a;paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.3);pointer-events:none;text-align:center;white-space:nowrap}
+.banner.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.hint{position:absolute;left:50%;top:86px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:rgba(255,253,247,.95);font-family:var(--display);font-size:clamp(18px,2.2vw,28px);padding:10px 24px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+
+.stars{font-size:clamp(46px,6vw,80px);letter-spacing:.06em;line-height:1}
+.on{color:var(--sun)}.off{color:#e3ddcf}
+.stars .on{text-shadow:0 4px 0 #d9a21c}
+.res-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;width:100%}
+.res-list div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px;font-family:var(--display);font-size:20px}
+.res-list small{display:block;font-size:22px;letter-spacing:.05em}
+.result p{margin:0;font-size:clamp(17px,1.7vw,21px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.big{font-family:var(--display);font-size:clamp(24px,2.4vw,32px);border:0;border-radius:20px;padding:12px 30px;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 6px 0 #c63c41}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c63c41}
+.big.alt{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.peek{position:absolute;right:12px;bottom:12px;font-family:var(--display);font-size:20px;border:0;border-radius:16px;padding:10px 18px;background:rgba(255,253,247,.92);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+
+/* 설정판 */
+.panel{background:var(--card);border-radius:22px;padding:12px 14px 0;display:flex;flex-direction:column;gap:9px;overflow:auto;min-height:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0}
+.hide-btn{font-family:var(--display);font-size:19px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
+.group{display:grid;gap:5px}
+.group>span{font-family:var(--display);font-size:23px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--display);font-size:21px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.later{margin:0;font-size:17px;color:#9a5b00;background:#fff4d6;border-radius:10px;padding:6px 10px}
+.status{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--muted);line-height:1.4}
+.dot{width:12px;height:12px;border-radius:50%;background:#c9c2b2;flex:none}
+.dot.ok{background:var(--mint)}.dot.wait{background:var(--sun);animation:blink 1s infinite}.dot.bad{background:var(--coral)}
+@keyframes blink{50%{opacity:.3}}
+.dock{position:sticky;bottom:0;margin:auto -14px 0;padding:10px 14px 14px;background:var(--card);border-top:2px solid var(--line);display:grid;gap:8px;z-index:1}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.controls .big{grid-column:1/-1;width:100%}
+.ctl{font-family:var(--display);font-size:22px;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:8px 4px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.ctl:disabled{opacity:.4;cursor:default}
+.note{font-size:16px;color:var(--muted);margin:0;line-height:1.6}
+
+@media (max-width:860px){
+  html,body{overflow:auto;height:auto}
+  body{display:block}
+  .top{margin-bottom:var(--gap)}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .stage-wrap{height:min(70vh,72vw);min-height:320px}
+  .panel{overflow:visible}
+  .dock{position:static}
+  .guide{width:clamp(110px,24vw,170px)}
+}
+@media (max-width:600px){.pill small{display:none}.pill{padding:4px 12px}.hud{padding:8px}}
+@media (prefers-reduced-motion:reduce){.banner.pop{animation:none}.meter i{transition:none}}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted></video>
+
+<header class="top">
+  <h1>동물 흉내 <span>따라하기</span></h1>
+  <p class="sub">화면 속 동물 자세를 따라 하고 별을 모아요 · 여럿이 같이 해도 돼요</p>
+</header>
+
+<main class="layout" id="layout">
+  <section class="stage-wrap" id="stageWrap" aria-label="놀이 화면">
+    <canvas id="stage"></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="pill"><small>동물</small><b id="round">1/4</b></div>
+      <div class="mid"><div class="pill"><small>모은 별</small><b><span class="st">★</span> <span id="starCount">0</span></b></div></div>
+      <div class="pill time" id="timePill"><small>남은 시간</small><b id="time">15</b></div>
+    </div>
+
+    <div class="guide" id="guide">
+      <canvas id="guideFig" width="240" height="240"></canvas>
+      <b id="guideName">학</b>
+      <span id="guideTip"></span>
+    </div>
+
+    <div class="meter" id="meter" hidden><i id="meterFill"></i><em style="left:25%">★</em><em style="left:60%">★</em><em style="left:calc(100% - 22px)">★</em></div>
+
+    <div class="banner" id="banner" hidden></div>
+    <div class="hint" id="hint" hidden></div>
+
+    <!-- 동물이 나올 때 이야기 -->
+    <div class="center dim" id="story" hidden>
+      <div class="card">
+        <div class="story-row">
+          <canvas id="storyFig" width="300" height="300"></canvas>
+          <div>
+            <div class="story-name" id="storyName">학</div>
+            <p class="story-text" id="storyText"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 -->
+    <div class="center dim" id="result" hidden>
+      <div class="card result">
+        <div class="stars" id="stars"></div>
+        <p id="finalText"></p>
+        <div class="res-list" id="resList"></div>
+        <div class="row">
+          <button class="big" id="btnAgain" type="button">한 번 더!</button>
+          <button class="big alt" id="btnHome" type="button">설정 바꾸기</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="peek" id="btnShowPanel" type="button" hidden>⚙ 설정 보이기</button>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="설정">
+    <div class="panel-head">
+      <h2>설정</h2>
+      <button class="hide-btn" id="btnHidePanel" type="button" title="놀이 화면을 더 크게">숨기기 ▶</button>
+    </div>
+
+    <div class="group"><span>진행 방식</span>
+      <div class="chips" data-group="flow">
+        <button class="chip" type="button" data-value="story">이야기 순서대로</button>
+        <button class="chip" type="button" data-value="random">무작위 8번</button>
+      </div></div>
+    <div class="group"><span>나올 동물</span>
+      <div class="chips" id="animalChips">
+        <button class="chip" type="button" data-animal="crane">학</button>
+        <button class="chip" type="button" data-animal="frog">개구리</button>
+        <button class="chip" type="button" data-animal="bear">곰</button>
+        <button class="chip" type="button" data-animal="flamingo">플라밍고</button>
+      </div></div>
+    <p class="later" id="laterNote" hidden>진행 방식과 동물은 다음 판부터 바뀌어요</p>
+    <div class="group"><span>난이도</span>
+      <div class="chips" data-group="level">
+        <button class="chip" type="button" data-value="easy">너그럽게</button>
+        <button class="chip" type="button" data-value="normal">보통</button>
+        <button class="chip" type="button" data-value="hard">꼼꼼하게</button>
+      </div></div>
+    <div class="group"><span>동물마다 시간</span>
+      <div class="chips" data-group="secs">
+        <button class="chip" type="button" data-value="10">10초</button>
+        <button class="chip" type="button" data-value="15">15초</button>
+        <button class="chip" type="button" data-value="20">20초</button>
+      </div></div>
+    <div class="group"><span>몸 선 보이기</span>
+      <div class="chips" data-group="bones">
+        <button class="chip" type="button" data-value="on">켜기</button>
+        <button class="chip" type="button" data-value="off">끄기</button>
+      </div></div>
+    <div class="group"><span>소리와 이야기 읽어 주기</span>
+      <div class="chips" data-group="sound">
+        <button class="chip" type="button" data-value="on">켜기</button>
+        <button class="chip" type="button" data-value="off">끄기</button>
+      </div></div>
+
+    <p class="note">카메라에서 2~3m 떨어져 머리부터 발끝까지 보이게 서 주세요. 영상은 이 컴퓨터 안에서만 처리되고 저장되거나 전송되지 않아요.
+      카메라가 없으면 '다음 ▶'으로 넘기며 이야기만 들려줄 수 있어요. 단축키: Enter 시작 · Space 일시정지 · N 다음 · F 전체화면</p>
+
+    <div class="dock">
+      <div class="status"><span class="dot wait" id="camDot"></span><span id="camText">카메라와 몸 인식 준비 중…</span></div>
+      <div class="controls">
+        <button class="big" id="btnStart" type="button">시작하기</button>
+        <button class="ctl" id="btnPause" type="button" disabled>일시정지</button>
+        <button class="ctl" id="btnNext" type="button" disabled>다음 ▶</button>
+        <button class="ctl" id="btnStop" type="button" disabled>멈추기</button>
+        <button class="ctl" id="btnFull" type="button">전체화면</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script type="module">
+const VISION_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const WASM_URL   = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL_URL  = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+
+const $ = s => document.querySelector(s);
+const canvas = $('#stage'), ctx = canvas.getContext('2d');
+const stageWrap = $('#stageWrap');
+const video = $('#cam');
+
+/* ---------- 동물 자세 ----------
+   fig: 따라 할 자세 그림 (엉덩이 가운데가 0,0 / 아래가 +y)
+   check: 몸 인식 점수 계산에 쓰는 항목과 비중 */
+const ORDER = ['crane', 'frog', 'bear', 'flamingo'];
+const ANIMALS = {
+  crane: {
+    name:'학', color:'#3a86ff', tip:'한 발로 서서 두 팔을 옆으로 쭉!',
+    story:'호숫가에 하얀 학이 날개를 활짝 펴고 있어요. 학처럼 한 발로 서서 두 팔을 옆으로 쭉 펴 볼까요?',
+    yay:'멋진 학이에요!',
+    fig:{ head:[0,-.8], sh:[[-.18,-.55],[.18,-.55]], el:[[-.45,-.57],[.45,-.57]], ha:[[-.74,-.6],[.74,-.6]],
+          hip:[[-.09,0],[.09,0]], kn:[[-.3,.22],[.09,.42]], ft:[[-.05,.42],[.09,.85]] },
+    check:[['oneLeg',.4],['armSideL',.3],['armSideR',.3]],
+  },
+  frog: {
+    name:'개구리', color:'#2fb35a', tip:'다리를 벌리고 쪼그려 앉아 손은 바닥으로!',
+    story:'연못에서 개구리가 개굴개굴 노래해요. 다리를 넓게 벌리고 쪼그려 앉아서 두 손을 바닥 쪽으로 내려 봐요.',
+    yay:'폴짝! 개구리 성공!',
+    fig:{ head:[0,-.62], sh:[[-.18,-.38],[.18,-.38]], el:[[-.24,-.1],[.24,-.1]], ha:[[-.14,.3],[.14,.3]],
+          hip:[[-.1,.05],[.1,.05]], kn:[[-.5,.0],[.5,.0]], ft:[[-.32,.38],[.32,.38]] },
+    check:[['squat',.45],['kneesWide',.25],['handsLow',.3]],
+  },
+  bear: {
+    name:'곰', color:'#b0703a', tip:'두 발로 서서 두 팔을 머리 위로, 어흥!',
+    story:'숲속에서 커다란 곰이 나타났어요! 두 발로 단단히 서서 두 팔을 머리 위로 크게 들고 어흥 해 볼까요?',
+    yay:'어흥! 힘센 곰이에요!',
+    fig:{ head:[0,-.8], sh:[[-.2,-.55],[.2,-.55]], el:[[-.55,-.78],[.55,-.78]], ha:[[-.42,-1.08],[.42,-1.08]],
+          hip:[[-.11,0],[.11,0]], kn:[[-.22,.42],[.22,.42]], ft:[[-.3,.85],[.3,.85]] },
+    check:[['bothFeet',.25],['armUpL',.27],['armUpR',.27],['elbowsWide',.21]],
+  },
+  flamingo: {
+    name:'플라밍고', color:'#ff5fa2', tip:'한 발로 서서 두 팔을 머리 위로!',
+    story:'분홍색 플라밍고가 한 발로 서서 쉬고 있어요. 한 발을 들고 두 팔을 머리 위로 쭉 올려 볼까요?',
+    yay:'우아한 플라밍고!',
+    fig:{ head:[0,-.8], sh:[[-.18,-.55],[.18,-.55]], el:[[-.26,-.9],[.26,-.9]], ha:[[-.06,-1.2],[.06,-1.2]],
+          hip:[[-.09,0],[.09,0]], kn:[[-.3,.22],[.09,.42]], ft:[[-.05,.42],[.09,.85]] },
+    check:[['oneLeg',.4],['armUpL',.3],['armUpR',.3]],
+  },
+};
+const LEVELS = {
+  easy:   { th:0.50, hold:2.0 },   // 점수 0.50 이상이면 '비슷해요', 2초 버티면 별 3개
+  normal: { th:0.62, hold:3.0 },
+  hard:   { th:0.75, hold:5.0 },
+};
+
+/* ---------- 설정 ---------- */
+const settings = { flow:'story', animals:[...ORDER], level:'normal', secs:'15', bones:'on', sound:'on' };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('animalpose') || '{}')); } catch(e) {}
+if (!Array.isArray(settings.animals) || !settings.animals.some(a => ANIMALS[a])) settings.animals = [...ORDER];
+if (!LEVELS[settings.level]) settings.level = 'normal';
+function saveSettings(){ try { localStorage.setItem('animalpose', JSON.stringify(settings)); } catch(e) {} }
+function syncMenu(){
+  document.querySelectorAll('.chips[data-group]').forEach(g => {
+    g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.value === settings[g.dataset.group]));
+  });
+  document.querySelectorAll('[data-animal]').forEach(c => c.setAttribute('aria-pressed', settings.animals.includes(c.dataset.animal)));
+}
+const inGame = () => ['intro','pose','done','paused','opening'].includes(state);
+let gameCfg = { flow:settings.flow, animals:settings.animals.join() };
+function syncLater(){
+  $('#laterNote').hidden = !(inGame() && (settings.flow !== gameCfg.flow || settings.animals.join() !== gameCfg.animals));
+}
+document.querySelectorAll('.chips[data-group]').forEach(g => g.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  settings[g.dataset.group] = c.dataset.value; saveSettings(); syncMenu(); syncLater();
+}));
+document.querySelectorAll('[data-animal]').forEach(c => c.addEventListener('click', () => {
+  const k = c.dataset.animal, has = settings.animals.includes(k);
+  if (has && settings.animals.length === 1) return;          // 하나는 꼭 남겨 둠
+  settings.animals = has ? settings.animals.filter(a => a !== k) : ORDER.filter(a => a === k || settings.animals.includes(a));
+  saveSettings(); syncMenu(); syncLater();
+  if (state === 'menu') showGuide(settings.animals[0]);
+}));
+syncMenu();
+const LV = () => LEVELS[settings.level];
+
+/* ---------- 화면 크기 ---------- */
+let W = 0, H = 0, DPR = 1, U = 1;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(1, stageWrap.clientWidth); H = Math.max(1, stageWrap.clientHeight); U = Math.min(W, H);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stageWrap);
+addEventListener('resize', resize); resize();
+
+/* ---------- 소리 ---------- */
+let ac = null, master = null;
+function initAudio(){
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination); } catch(e) { ac = null; }
+}
+const soundOn = () => settings.sound === 'on' && ac;
+function tone(freq, dur, type='sine', vol=0.3, endFreq=null, delay=0){
+  if (!soundOn()) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
+const sStar = n => tone(SCALE[3 + n * 2], 0.25, 'triangle', 0.25);
+const sBeep = (hi=false) => tone(hi ? 1046 : 660, hi ? 0.35 : 0.15, 'square', 0.1);
+const sWin  = () => [0,2,4,7].forEach((n,i) => tone(SCALE[n], 0.3, 'triangle', 0.25, null, i*0.11));
+const sSoft = () => tone(440, 0.25, 'sine', 0.15, 330);
+
+function say(text){
+  if (settings.sound !== 'on' || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.1;
+    const ko = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ko'));
+    if (ko) u.voice = ko;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+const hush = () => { try { speechSynthesis.cancel(); } catch(e) {} };
+
+/* ---------- 카메라와 몸 인식 ---------- */
+let landmarker = null, camReady = false, lastVideoTime = -1, poses = [];
+function setStatus(kind, text){ $('#camDot').className = 'dot ' + kind; $('#camText').textContent = text; }
+async function initCamera(){
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('nocam');
+  const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' }, audio:false });
+  video.srcObject = stream; await video.play(); camReady = true;
+}
+async function initPose(){
+  const { PoseLandmarker, FilesetResolver } = await import(VISION_URL);
+  const fileset = await FilesetResolver.forVisionTasks(WASM_URL);
+  const opts = delegate => ({ baseOptions:{ modelAssetPath:MODEL_URL, delegate }, runningMode:'VIDEO', numPoses:4,
+    minPoseDetectionConfidence:0.5, minPosePresenceConfidence:0.5, minTrackingConfidence:0.5 });
+  try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts('GPU')); }
+  catch(e) { landmarker = await PoseLandmarker.createFromOptions(fileset, opts('CPU')); }
+}
+(async () => {
+  setStatus('wait', '카메라를 켜는 중… (권한을 물어보면 "허용"을 눌러 주세요)');
+  try { await initCamera(); }
+  catch(e) { setStatus('bad', '카메라를 쓸 수 없어요. 이야기만 들려줄 수 있어요.'); return; }
+  setStatus('wait', '몸 인식 프로그램을 불러오는 중… (인터넷 필요)');
+  try { await initPose(); setStatus('ok', '준비 완료! 카메라 앞에 서서 시작을 누르세요.'); }
+  catch(e) { console.error(e); setStatus('bad', '몸 인식을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+})();
+function videoRect(){
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const s = Math.max(W / vw, H / vh), dw = vw * s, dh = vh * s;
+  return { x:(W - dw) / 2, y:(H - dh) / 2, w:dw, h:dh };
+}
+function detect(now){
+  if (!landmarker || !camReady || video.readyState < 2) return;
+  if (video.currentTime === lastVideoTime) return;
+  lastVideoTime = video.currentTime;
+  try { poses = landmarker.detectForVideo(video, now).landmarks || []; } catch(e) { poses = []; }
+}
+
+/* ---------- 자세 점수 ----------
+   몸의 크기와 상관없게 '몸통 길이(어깨 가운데~엉덩이 가운데)'를 1로 놓고 비교해요. */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const soft = (v, a, b) => clamp01((v - a) / (b - a));   // a 이하면 0, b 이상이면 1
+function features(lm, aspect){
+  const P = i => ({ x:lm[i].x * aspect, y:lm[i].y, v:lm[i].visibility ?? 1 });
+  const sL = P(11), sR = P(12), eL = P(13), eR = P(14), wL = P(15), wR = P(16);
+  const hL = P(23), hR = P(24), kL = P(25), kR = P(26), aL = P(27), aR = P(28);
+  const ms = { x:(sL.x + sR.x) / 2, y:(sL.y + sR.y) / 2 }, mh = { x:(hL.x + hR.x) / 2, y:(hL.y + hR.y) / 2 };
+  const T = Math.max(0.02, Math.hypot(ms.x - mh.x, ms.y - mh.y));
+  const oneLeg = Math.max(soft(Math.abs(aL.y - aR.y) / T, 0.12, 0.35), soft(Math.abs(kL.y - kR.y) / T, 0.12, 0.30));
+  const armSide = (s, w) => soft(Math.abs(w.x - s.x) / T, 0.45, 0.8) * (1 - soft(Math.abs(w.y - s.y) / T, 0.35, 0.7));
+  const armUp = (s, w) => soft((s.y - w.y) / T, 0.25, 0.6);
+  const thigh = ((kL.y - hL.y) + (kR.y - hR.y)) / 2 / T;
+  const hipW = Math.max(0.01, Math.abs(hL.x - hR.x)), shW = Math.max(0.01, Math.abs(sL.x - sR.x));
+  return {
+    legsSeen: Math.min(kL.v, kR.v, aL.v, aR.v) > 0.3,
+    oneLeg, bothFeet: 1 - oneLeg,
+    armSideL: armSide(sL, wL), armSideR: armSide(sR, wR),
+    armUpL: armUp(sL, wL), armUpR: armUp(sR, wR),
+    squat: soft(0.65 - thigh, 0, 0.35),
+    kneesWide: soft(Math.abs(kL.x - kR.x) / hipW, 1.3, 2.0),
+    handsLow: (soft((wL.y - mh.y) / T, -0.15, 0.15) + soft((wR.y - mh.y) / T, -0.15, 0.15)) / 2,
+    elbowsWide: soft(Math.abs(eL.x - eR.x) / shW, 1.2, 1.8),
+  };
+}
+/* 항목별 점수를 비중대로 더하고, 가장 못한 항목이 낮으면 전체도 조금 깎아요 */
+function scorePose(key, lm, aspect){
+  if (!lm || lm.length < 29) return { score:0, legsSeen:false };
+  const f = features(lm, aspect), chk = ANIMALS[key].check;
+  let sum = 0, wsum = 0, low = 1;
+  for (const [name, w] of chk) { sum += f[name] * w; wsum += w; low = Math.min(low, f[name]); }
+  return { score: (sum / wsum) * (0.5 + 0.5 * low), legsSeen: f.legsSeen, f };
+}
+
+/* ---------- 자세 그림 ---------- */
+function drawFigure(cv, key, color){
+  const g = cv.getContext('2d'), w = cv.width, h = cv.height, f = ANIMALS[key].fig;
+  g.clearRect(0, 0, w, h);
+  const s = h / 2.35, ox = w / 2, oy = h * 0.55;
+  const p = ([x, y]) => [ox + x * s, oy + y * s];
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = color || ANIMALS[key].color; g.fillStyle = g.strokeStyle; g.lineWidth = s * 0.13;
+  const line = (...pts) => { g.beginPath(); pts.forEach((q, i) => { const [x, y] = p(q); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+  line(mid(f.sh[0], f.sh[1]), mid(f.hip[0], f.hip[1]));
+  line(f.sh[0], f.sh[1]); line(f.hip[0], f.hip[1]);
+  for (const i of [0, 1]) { line(f.sh[i], f.el[i], f.ha[i]); line(f.hip[i], f.kn[i], f.ft[i]); }
+  const [hx, hy] = p(f.head); g.beginPath(); g.arc(hx, hy, s * 0.17, 0, 7); g.fill();
+}
+function showGuide(key){
+  const a = ANIMALS[key]; if (!a) return;
+  drawFigure($('#guideFig'), key); $('#guideName').textContent = a.name; $('#guideName').style.color = a.color; $('#guideTip').textContent = a.tip;
+}
+showGuide(settings.animals[0]);
+
+/* ---------- 게임 진행 ---------- */
+let state = 'menu';          // menu | opening | intro | pose | done | paused | result
+let pausedFrom = null, queue = [], qi = 0, cur = null, phaseT = 0, roundLeft = 0, hold = 0, results = [], totalStars = 0;
+let matched = [], noBodyT = 0, lastTick = -1, confetti = [];
+
+function buildQueue(){
+  const list = ORDER.filter(k => settings.animals.includes(k));
+  if (settings.flow === 'story') return list;
+  const q = [];
+  while (q.length < 8) { const k = list[Math.floor(Math.random() * list.length)]; if (list.length === 1 || k !== q[q.length - 1]) q.push(k); }
+  return q;
+}
+let bannerTimer = 0;
+function banner(text, ms = 1300){
+  const b = $('#banner'); b.textContent = text; b.hidden = false;
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  clearTimeout(bannerTimer); if (ms) bannerTimer = setTimeout(() => b.hidden = true, ms);
+}
+function setMeter(p){
+  $('#meterFill').style.width = `calc(${Math.min(1, p) * 100}% - ${Math.min(1, p) * 10}px)`;
+  const ems = document.querySelectorAll('#meter em');
+  [0.25, 0.6, 1].forEach((t, i) => ems[i].classList.toggle('on', p >= t));
+}
+function starsFor(p){ return p >= 1 ? 3 : p >= 0.6 ? 2 : p >= 0.25 ? 1 : 0; }
+
+function startGame(){
+  initAudio(); hush();
+  gameCfg = { flow:settings.flow, animals:settings.animals.join() };
+  queue = buildQueue(); qi = 0; results = []; totalStars = 0; confetti = [];
+  $('#starCount').textContent = '0';
+  $('#result').hidden = true; $('#hud').hidden = false; $('#hint').hidden = true;
+  if (gameCfg.flow === 'story') {
+    state = 'opening'; phaseT = 3;
+    banner('숲속 친구들을 만나러 가요!', 2600); say('오늘은 숲속 친구들을 만나러 가요!');
+  } else startIntro();
+  syncControls();
+}
+function startIntro(){
+  cur = queue[qi]; const a = ANIMALS[cur];
+  state = 'intro'; phaseT = Math.max(4.5, 1.5 + a.story.length * 0.085);
+  $('#round').textContent = `${qi + 1}/${queue.length}`;
+  $('#time').textContent = settings.secs; $('#timePill').classList.remove('warn');
+  drawFigure($('#storyFig'), cur); $('#storyName').textContent = a.name; $('#storyName').style.color = a.color;
+  $('#storyText').textContent = a.story; $('#story').hidden = false;
+  $('#meter').hidden = true; showGuide(cur);
+  say(a.story); syncControls();
+}
+function startPose(){
+  hush(); state = 'pose'; roundLeft = Number(settings.secs); hold = 0; lastTick = -1; noBodyT = 0;
+  $('#story').hidden = true; $('#meter').hidden = false; setMeter(0);
+  banner('따라 해요!', 900); sBeep(true); syncControls();
+}
+function finishRound(){
+  const s = starsFor(hold / LV().hold), a = ANIMALS[cur];
+  results.push({ k:cur, s }); totalStars += s; $('#starCount').textContent = totalStars;
+  state = 'done'; phaseT = 2.4; $('#hint').hidden = true; setMeter(hold / LV().hold);
+  if (s === 3) { banner(a.yay, 2200); say(a.yay); sWin(); popConfetti(a.color); }
+  else if (s > 0) { banner(`별 ${s}개! 잘했어요`, 2200); say('잘했어요!'); sWin(); popConfetti(a.color); }
+  else { banner('다음엔 할 수 있어요!', 2200); say('괜찮아요, 다음엔 할 수 있어요!'); sSoft(); }
+  syncControls();
+}
+function nextStep(){
+  if (state === 'opening') startIntro();
+  else if (state === 'intro') startPose();
+  else if (state === 'pose') finishRound();
+  else if (state === 'done') { qi++; if (qi >= queue.length) endGame(); else startIntro(); }
+}
+function endGame(){
+  state = 'result'; hush();
+  $('#hud').hidden = true; $('#meter').hidden = true; $('#story').hidden = true; $('#hint').hidden = true; $('#banner').hidden = true;
+  const max = results.length * 3, ratio = max ? totalStars / max : 0;
+  const big = ratio >= 0.8 ? 3 : ratio >= 0.45 ? 2 : 1;
+  $('#stars').innerHTML = [0,1,2].map(i => `<span class="${i < big ? 'on' : 'off'}">★</span>`).join('');
+  $('#finalText').textContent = `별을 ${totalStars}개 모았어요! ` + (big === 3 ? '숲속 친구들이 모두 놀랐어요!' : big === 2 ? '아주 잘했어요!' : '잘했어요! 한 번 더 해 볼까요?');
+  $('#resList').innerHTML = results.map(r => `<div style="color:${ANIMALS[r.k].color}">${ANIMALS[r.k].name}<small>${[0,1,2].map(i => `<span class="${i < r.s ? 'on' : 'off'}">★</span>`).join('')}</small></div>`).join('');
+  $('#result').hidden = false;
+  sWin(); say(gameCfg.flow === 'story' ? `숲속 친구들을 모두 만났어요. 별을 ${totalStars}개 모았어요!` : `별을 ${totalStars}개 모았어요!`);
+  syncControls();
+}
+function goMenu(){
+  state = 'menu'; hush();
+  $('#hud').hidden = true; $('#meter').hidden = true; $('#story').hidden = true; $('#hint').hidden = true; $('#banner').hidden = true; $('#result').hidden = true;
+  confetti = []; showGuide(settings.animals[0]); syncControls();
+}
+function togglePause(){
+  if (['opening','intro','pose','done'].includes(state)) { pausedFrom = state; state = 'paused'; hush(); banner('잠깐 멈춤', 0); }
+  else if (state === 'paused') { state = pausedFrom; $('#banner').hidden = true; if (state === 'intro') say(ANIMALS[cur].story); }
+  syncControls();
+}
+function toggleFull(){
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+function syncControls(){
+  const g = inGame();
+  $('#btnStart').textContent = g ? '처음부터 다시' : state === 'result' ? '한 번 더!' : '시작하기';
+  $('#btnPause').disabled = !g;
+  $('#btnPause').textContent = state === 'paused' ? '계속하기' : '일시정지';
+  $('#btnNext').disabled = !g || state === 'paused';
+  $('#btnStop').disabled = !(g || state === 'result');
+  $('#btnFull').textContent = document.fullscreenElement ? '전체화면 끄기' : '전체화면';
+  syncLater();
+}
+function setPanel(show){
+  $('#layout').classList.toggle('wide', !show); $('#btnShowPanel').hidden = show;
+  try { localStorage.setItem('animalpose-panel', show ? 'show' : 'hide'); } catch(e) {}
+  resize();
+}
+$('#btnStart').addEventListener('click', startGame);
+$('#btnAgain').addEventListener('click', startGame);
+$('#btnHome').addEventListener('click', goMenu);
+$('#btnStop').addEventListener('click', goMenu);
+$('#btnPause').addEventListener('click', togglePause);
+$('#btnNext').addEventListener('click', nextStep);
+$('#btnFull').addEventListener('click', toggleFull);
+$('#btnHidePanel').addEventListener('click', () => setPanel(false));
+$('#btnShowPanel').addEventListener('click', () => setPanel(true));
+document.addEventListener('fullscreenchange', syncControls);
+try { if (localStorage.getItem('animalpose-panel') === 'hide') setPanel(false); } catch(e) {}
+addEventListener('keydown', e => {
+  const onButton = e.target.closest && e.target.closest('button');
+  if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+  else if (e.key === 'Enter' && !onButton && (state === 'menu' || state === 'result')) { e.preventDefault(); startGame(); }
+  else if ((e.key === 'n' || e.key === 'N') && inGame() && state !== 'paused') nextStep();
+  else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) toggleFull();
+});
+
+/* ---------- 효과 ---------- */
+function popConfetti(color){
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * Math.PI * 2, s = 200 + Math.random() * 500;
+    confetti.push({ x:W / 2, y:H * 0.42, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 250, life:0, max:1 + Math.random() * 0.8,
+      color: Math.random() < 0.5 ? '#ffc93c' : color, size:(6 + Math.random() * 10) * U / 700, star: Math.random() < 0.4 });
+  }
+}
+function starPath(x, y, r){
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath();
+}
+
+/* ---------- 그리기 ---------- */
+const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+const PLAYER_COLORS = ['#ffffff','#ffe066','#9fe7ff','#ffb3d9'];
+function drawScene(){
+  const camOn = camReady && video.readyState >= 2;
+  if (camOn) {
+    const r = videoRect();
+    ctx.save(); ctx.translate(r.x + r.w, r.y); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, r.w, r.h); ctx.restore();
+    ctx.fillStyle = 'rgba(10,30,24,.22)'; ctx.fillRect(0, 0, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#2d6b4f'); g.addColorStop(1, '#0f2a22');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    for (let i = 0; i < 7; i++) { const x = (i + 0.5) * W / 7; ctx.beginPath(); ctx.moveTo(x, H * 0.55); ctx.lineTo(x - W * 0.05, H); ctx.lineTo(x + W * 0.05, H); ctx.fill(); }
+  }
+
+  // 몸 선과 '비슷해요' 표시
+  if (camOn && poses.length) {
+    const r = videoRect(), map = l => [r.x + (1 - l.x) * r.w, r.y + l.y * r.h];
+    poses.forEach((p, i) => {
+      const ok = state === 'pose' && matched[i];
+      const col = ok ? '#3ccf6e' : PLAYER_COLORS[i % PLAYER_COLORS.length];
+      if (settings.bones === 'on') {
+        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = Math.max(4, U * 0.012);
+        ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 6;
+        for (const [a, b] of BONES) {
+          if ((p[a].visibility ?? 1) < 0.3 || (p[b].visibility ?? 1) < 0.3) continue;
+          const A = map(p[a]), B = map(p[b]);
+          ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (ok) {   // 머리 위에 초록 별
+        const [x, y] = map(p[0]); const R = U * 0.045;
+        ctx.save(); ctx.fillStyle = '#ffc93c'; ctx.strokeStyle = '#1c2a3a'; ctx.lineWidth = 3;
+        starPath(x, y - U * 0.12, R); ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+    });
+  }
+
+  for (const c of confetti) {
+    const k = 1 - c.life / c.max; ctx.globalAlpha = Math.max(0, k); ctx.fillStyle = c.color;
+    if (c.star) { starPath(c.x, c.y, c.size); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(c.x, c.y, c.size * 0.5, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- 업데이트 ---------- */
+function update(dt, realDt){
+  const aspect = (video.videoWidth || 1280) / (video.videoHeight || 720);
+  matched = poses.map(p => cur ? scorePose(cur, p, aspect).score >= LV().th : false);
+
+  if (state === 'opening' || state === 'intro' || state === 'done') { phaseT -= realDt; if (phaseT <= 0) nextStep(); }
+  if (state === 'pose') {
+    roundLeft -= realDt;
+    const secs = Math.max(0, Math.ceil(roundLeft));
+    $('#time').textContent = secs; $('#timePill').classList.toggle('warn', roundLeft <= 3);
+    if (roundLeft <= 3 && secs !== lastTick && secs > 0) { lastTick = secs; sBeep(false); }
+    const n = poses.length, ok = matched.filter(Boolean).length;
+    const before = starsFor(hold / LV().hold);
+    if (n > 0 && ok >= Math.max(1, Math.ceil(n / 2))) hold += realDt;   // 절반 이상이 비슷하게 하면 막대가 차요
+    const after = starsFor(hold / LV().hold);
+    if (after > before && after < 3) sStar(after);
+    setMeter(hold / LV().hold);
+
+    if (camReady && landmarker) {
+      noBodyT = n ? 0 : noBodyT + realDt;
+      const legsMissing = n && poses.every(p => !scorePose(cur, p, aspect).legsSeen);
+      const msg = noBodyT > 2 ? '카메라에 온몸이 보이게 서 주세요' : legsMissing ? '발까지 보이게 조금 뒤로 가 주세요' : '';
+      $('#hint').textContent = msg; $('#hint').hidden = !msg;
+    }
+    if (hold >= LV().hold || roundLeft <= 0) finishRound();
+  }
+
+  for (const c of confetti) { c.life += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 700 * dt; c.vx *= 0.99; }
+  confetti = confetti.filter(c => c.life < c.max);
+}
+
+let last = performance.now();
+function frame(now){
+  const raw = (now - last) / 1000; last = now;
+  const dt = Math.min(0.05, raw), realDt = Math.min(0.5, raw);
+  if (state !== 'result') detect(now);
+  update(dt, realDt);
+  drawScene();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* 시험용(읽기 전용): 자세 점수 확인 */
+window.__animal = { scorePose, state: () => ({ state, cur, hold, totalStars, results:[...results] }) };
+</script>
+</body>
+</html>

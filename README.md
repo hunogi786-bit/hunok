@@ -7,5 +7,7 @@
 |---|---|---|
 | 비눗방울 팡팡 | [`bubble-pop/`](bubble-pop/) | https://hunogi786-bit.github.io/hunok/bubble-pop/ |
 | 무궁화 꽃이 피었습니다 | [`mugunghwa/`](mugunghwa/) | https://hunogi786-bit.github.io/hunok/mugunghwa/ |
+| 동물 흉내 따라하기 | [`animal-pose/`](animal-pose/) | https://hunogi786-bit.github.io/hunok/animal-pose/ |
+| 그림자 모양 만들기 | [`shadow-shape/`](shadow-shape/) | https://hunogi786-bit.github.io/hunok/shadow-shape/ |
 
 각 폴더의 `README.md`에 사용 방법과 수업 팁이 있습니다.
