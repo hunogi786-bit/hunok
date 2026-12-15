@@ -50,7 +50,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var
 .hint{position:fixed;left:50%;bottom:84px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:rgba(255,253,247,.95);font-family:var(--display);font-size:clamp(18px,2.4vw,30px);padding:10px 24px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 
 /* 메뉴·결과 카드 */
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,36,64,.55);overflow:auto}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,36,64,.28);overflow:auto}
 .card{background:var(--card);border-radius:28px;width:min(920px,100%);padding:clamp(18px,3vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.2);display:grid;gap:clamp(12px,2.2vh,22px);max-height:calc(100vh - 32px);overflow:auto}
 .title{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,72px);margin:0;line-height:1;color:var(--sea);letter-spacing:-.01em}
@@ -152,6 +152,11 @@ h1 span{color:var(--coral)}
           <button class="chip" type="button" data-value="on">켜기</button>
           <button class="chip" type="button" data-value="off">끄기 (손만)</button>
         </div></div>
+      <div class="opt"><span>배경</span>
+        <div class="chips" data-group="bg">
+          <button class="chip" type="button" data-value="park">놀이공원 + 내 모습</button>
+          <button class="chip" type="button" data-value="camera">카메라 화면만</button>
+        </div></div>
       <div class="opt"><span>소리와 음성 안내</span>
         <div class="chips" data-group="sound">
           <button class="chip" type="button" data-value="on">켜기</button>
@@ -191,7 +196,7 @@ const canvas = $('#stage'), ctx = canvas.getContext('2d');
 const video = $('#cam');
 
 /* ---------- 설정 ---------- */
-const settings = { mode:'free', time:'60', level:'normal', feet:'on', sound:'on' };
+const settings = { mode:'free', time:'60', level:'normal', feet:'on', sound:'on', bg:'park' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('bubblepop') || '{}')); } catch(e) {}
 function saveSettings(){ try { localStorage.setItem('bubblepop', JSON.stringify(settings)); } catch(e) {} }
 
@@ -586,18 +591,36 @@ function drawBubble(b){
   ctx.restore();
 }
 
+/* 놀이공원 배경 그림 (화면을 꽉 채우게) */
+const park = new Image();
+park.src = 'park.webp';
+function drawPark(){
+  if (!park.complete || !park.naturalWidth) return false;
+  const s = Math.max(W / park.naturalWidth, H / park.naturalHeight);
+  const w = park.naturalWidth * s, h = park.naturalHeight * s;
+  ctx.drawImage(park, (W - w) / 2, (H - h) / 2, w, h);
+  return true;
+}
+
 function drawScene(dt){
-  // 배경: 카메라 영상(거울처럼 좌우반전)
   ctx.fillStyle = '#0d2440'; ctx.fillRect(0, 0, W, H);
-  if (camReady && video.readyState >= 2) {
-    const r = videoRect();
-    ctx.save(); ctx.translate(r.x + r.w, r.y); ctx.scale(-1, 1);
-    ctx.drawImage(video, 0, 0, r.w, r.h); ctx.restore();
-    ctx.fillStyle = 'rgba(13,36,64,.28)'; ctx.fillRect(0, 0, W, H);
-  } else {
+  const playing = state !== 'menu' && state !== 'result';
+  const camOn = camReady && video.readyState >= 2;
+  const useCamOnly = settings.bg === 'camera' && playing && camOn;
+  // 1) 놀이공원 그림
+  const parkShown = !useCamOnly && drawPark();
+  if (!parkShown && !useCamOnly) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#16406e'); g.addColorStop(1, '#0d2440');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // 2) 놀이 중에는 카메라 속 내 모습(거울처럼 좌우반전)을 겹쳐 그림
+  if (playing && camOn) {
+    const r = videoRect();
+    ctx.save(); ctx.globalAlpha = useCamOnly ? 1 : 0.6;
+    ctx.translate(r.x + r.w, r.y); ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, r.w, r.h); ctx.restore();
+    if (useCamOnly) { ctx.fillStyle = 'rgba(13,36,64,.28)'; ctx.fillRect(0, 0, W, H); }
   }
 
   // 방울이 떠다니는 메뉴 배경
