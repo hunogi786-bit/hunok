@@ -194,6 +194,11 @@ h1 span{color:var(--sun)}
         <button class="chip" type="button" data-value="normal">보통</button>
         <button class="chip" type="button" data-value="fast">빠르게</button>
       </div></div>
+    <div class="group"><span>발로도 터뜨리기</span>
+      <div class="chips" data-group="feet">
+        <button class="chip" type="button" data-value="on">켜기</button>
+        <button class="chip" type="button" data-value="off">끄기 (손만)</button>
+      </div></div>
     <div class="group"><span>배경</span>
       <div class="chips" data-group="bg">
         <button class="chip" type="button" data-value="park">놀이공원 + 내 모습</button>
@@ -231,7 +236,7 @@ const stageWrap = $('#stageWrap');
 const video = $('#cam');
 
 /* ---------- 설정 ---------- */
-const settings = { mode:'free', time:'60', level:'normal', sound:'on', bg:'park' };
+const settings = { mode:'free', time:'60', level:'normal', feet:'on', sound:'on', bg:'park' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('bubblepop') || '{}')); } catch(e) {}
 function saveSettings(){ try { localStorage.setItem('bubblepop', JSON.stringify(settings)); } catch(e) {} }
 
@@ -241,7 +246,7 @@ function syncMenu(){
     g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.value === settings[g.dataset.group]));
   });
 }
-/* 놀이 중에 놀이·시간을 바꾸면 다음 판부터 (속도·배경·소리는 바로 바뀜) */
+/* 놀이 중에 놀이·시간을 바꾸면 다음 판부터 (속도·발·배경·소리는 바로 바뀜) */
 const inGame = () => state === 'countdown' || state === 'play' || state === 'paused';
 function syncLater(){
   $('#laterNote').hidden = !(inGame() && (settings.mode !== game.mode || settings.time !== game.time));
@@ -390,7 +395,7 @@ function detect(now){
   lastVideoTime = video.currentTime;
   try { poses = landmarker.detectForVideo(video, now).landmarks || []; } catch(e) { poses = []; }
 }
-/* 손(검지 끝, 없으면 손목)과 발(발끝, 없으면 발목) 좌표. 손으로도 발로도 터뜨릴 수 있음 */
+/* 손(검지 끝, 없으면 손목)과 발(발끝, 없으면 발목) 좌표. 발은 설정판에서 켜기/끄기 */
 function hitPoints(){
   const pts = [], r = videoRect(), R = U * 0.04;
   const map = l => ({ x: r.x + (1 - l.x) * r.w, y: r.y + l.y * r.h });
@@ -402,7 +407,8 @@ function hitPoints(){
   };
   poses.forEach((p, i) => {
     const color = PLAYER_COLORS[i % PLAYER_COLORS.length];
-    const parts = [[19,15,'hand'],[20,16,'hand'],[31,27,'foot'],[32,28,'foot']];
+    const parts = [[19,15,'hand'],[20,16,'hand']];
+    if (settings.feet !== 'off') parts.push([31,27,'foot'],[32,28,'foot']);
     for (const [a, b, kind] of parts) {
       const l = pick(p, a, b); if (!l) continue;
       const m = map(l); pts.push({ x:m.x, y:m.y, r: kind === 'foot' ? R * 1.1 : R, color, kind });
