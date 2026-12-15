@@ -226,6 +226,8 @@ if (!LEVELS[settings.level]) {
   settings.level = { '1':'slow', '2':'slow', '4':'fast', '5':'fast', easy:'slow', hard:'fast' }[settings.level] || 'normal';
   saveSettings(); syncMenu();
 }
+/* 그림 파일을 바꾸면 이 숫자도 바꿔 주세요. 그래야 브라우저가 예전 그림을 쓰지 않고 새 그림을 받아요. */
+const ART_VERSION = '2026-12-15';
 /* 방울 그림 7가지 (bubbles/ 폴더). hex는 터질 때 튀는 물방울 색 */
 const COLORS = [
   { name:'빨간', hex:'#ff3b3b', file:'red' },
@@ -236,7 +238,7 @@ const COLORS = [
   { name:'남색', hex:'#4a4fe0', file:'indigo' },
   { name:'보라', hex:'#b04ce6', file:'purple' },
 ];
-COLORS.forEach(c => { c.src = `bubbles/bubble-${c.file}.webp`; c.img = new Image(); c.img.src = c.src; });
+COLORS.forEach(c => { c.src = `bubbles/bubble-${c.file}.webp?v=${ART_VERSION}`; c.img = new Image(); c.img.src = c.src; });
 /* 색깔 미션은 저학년이 헷갈리지 않게 확실히 다른 5가지 색만 씀 (주황·남색 제외) */
 const MISSION = [0, 2, 3, 4, 6];
 const randColor = () => Math.floor(Math.random() * COLORS.length);
@@ -602,7 +604,7 @@ function drawBubble(b){
 
 /* 놀이공원 배경 그림 (화면을 꽉 채우게) */
 const park = new Image();
-park.src = 'park.webp';
+park.src = `park.webp?v=${ART_VERSION}`;
 function drawPark(){
   if (!park.complete || !park.naturalWidth) return false;
   const s = Math.max(W / park.naturalWidth, H / park.naturalHeight);
