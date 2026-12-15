@@ -39,7 +39,7 @@ h1 span{color:var(--sun)}
 .sub{margin:0;color:#b9c8da;font-size:clamp(15px,1.4vw,19px)}
 
 /* 2) 아래: 놀이 화면 + 설정판 */
-.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,25vw,360px);gap:var(--gap);min-height:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,420px);gap:var(--gap);min-height:0}
 .layout.wide{grid-template-columns:minmax(0,1fr)}
 .layout.wide .panel{display:none}
 
@@ -66,9 +66,6 @@ h1 span{color:var(--sun)}
 .center>.card{pointer-events:auto}
 .center.dim{background:rgba(13,36,64,.28)}
 .card{background:rgba(255,253,247,.96);border-radius:26px;width:min(560px,100%);padding:clamp(16px,2.4vw,30px);box-shadow:0 10px 0 rgba(0,0,0,.2);display:grid;gap:clamp(10px,1.6vh,16px);text-align:center;justify-items:center;max-height:100%;overflow:auto}
-.idle-mode{font-family:var(--display);font-size:clamp(30px,3.6vw,48px);color:var(--sea);line-height:1.1}
-.idle-desc{margin:0;font-size:clamp(17px,1.7vw,22px);line-height:1.5}
-.idle-tip{margin:0;font-size:clamp(14px,1.3vw,17px);color:var(--muted)}
 .stars{font-size:clamp(50px,7vw,90px);letter-spacing:.08em;line-height:1}
 .stars .on{color:var(--sun);text-shadow:0 4px 0 #d9a21c}.stars .off{color:#e3ddcf}
 .score-big{font-family:var(--display);font-size:clamp(54px,8vw,110px);line-height:1;color:var(--sea)}
@@ -83,20 +80,20 @@ h1 span{color:var(--sun)}
 /* 설정판 */
 .panel{background:var(--card);border-radius:22px;padding:12px 14px 0;display:flex;flex-direction:column;gap:9px;overflow:auto;min-height:0}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.panel h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0}
-.hide-btn{font-family:var(--display);font-size:16px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
+.panel h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0}
+.hide-btn{font-family:var(--display);font-size:19px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
 .group{display:grid;gap:5px}
-.group>span{font-family:var(--display);font-size:18px}
+.group>span{font-family:var(--display);font-size:23px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mode{border:3px solid var(--line);background:#fff;border-radius:14px;padding:6px 6px;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:var(--display);font-size:18px;color:var(--ink);text-align:left;line-height:1.1}
+.mode{border:3px solid var(--line);background:#fff;border-radius:14px;padding:6px 6px;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:var(--display);font-size:22px;color:var(--ink);text-align:left;line-height:1.1}
 .mode[aria-pressed="true"]{border-color:var(--sea);background:#eef4ff;box-shadow:0 0 0 3px rgba(58,134,255,.2)}
 .ico{height:30px;width:76px;position:relative;zoom:.62;flex:none}
 .ico i{position:absolute;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-family:var(--display);font-size:17px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip{font-family:var(--display);font-size:21px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.later{margin:0;font-size:14px;color:#9a5b00;background:#fff4d6;border-radius:10px;padding:6px 10px}
-.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);line-height:1.4}
+.later{margin:0;font-size:17px;color:#9a5b00;background:#fff4d6;border-radius:10px;padding:6px 10px}
+.status{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--muted);line-height:1.4}
 .dot{width:12px;height:12px;border-radius:50%;background:#c9c2b2;flex:none}
 .dot.ok{background:var(--mint)}.dot.wait{background:var(--sun);animation:blink 1s infinite}.dot.bad{background:var(--coral)}
 @keyframes blink{50%{opacity:.3}}
@@ -104,9 +101,9 @@ h1 span{color:var(--sun)}
 .dock{position:sticky;bottom:0;margin:auto -14px 0;padding:10px 14px 14px;background:var(--card);border-top:2px solid var(--line);display:grid;gap:8px;z-index:1}
 .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .controls .big{grid-column:1/-1;width:100%}
-.ctl{font-family:var(--display);font-size:18px;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:8px 4px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.ctl{font-family:var(--display);font-size:22px;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:8px 4px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
 .ctl:disabled{opacity:.4;cursor:default}
-.note{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.note{font-size:16px;color:var(--muted);margin:0;line-height:1.6}
 
 /* 좁은 화면(세로 태블릿·휴대폰): 설정판을 놀이 화면 아래로 */
 @media (max-width:860px){
@@ -135,23 +132,13 @@ h1 span{color:var(--sun)}
   <section class="stage-wrap" id="stageWrap" aria-label="놀이 화면">
     <canvas id="stage"></canvas>
 
-    <div class="hud" id="hud" hidden>
+    <div class="hud" id="hud">
       <div class="pill"><small>점수</small><b id="score">0</b></div>
       <div class="mission"><div class="pill" id="mission" hidden></div></div>
       <div class="pill time" id="timePill"><small>남은 시간</small><b id="time">60</b></div>
     </div>
     <div class="banner" id="banner" hidden></div>
     <div class="hint" id="hint" hidden>카메라에 몸이 보이도록 뒤로 서 주세요</div>
-
-    <!-- 시작 전 안내 -->
-    <div class="center" id="idle">
-      <div class="card">
-        <div class="idle-mode" id="idleMode">자유 팡팡</div>
-        <p class="idle-desc" id="idleDesc"></p>
-        <button class="big" id="btnGo" type="button">시작하기</button>
-        <p class="idle-tip" id="idleTip">설정판에서 놀이·시간·속도를 고를 수 있어요</p>
-      </div>
-    </div>
 
     <!-- 결과 -->
     <div class="center dim" id="result" hidden>
@@ -254,28 +241,18 @@ function syncMenu(){
     g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.value === settings[g.dataset.group]));
   });
 }
-/* 놀이마다 한 줄 설명 (시작 전 안내 카드에 보임) */
-const MODE_INFO = {
-  free:   ['자유 팡팡', '올라오는 방울을 모두 터뜨려요. 금색 방울은 3점!'],
-  color:  ['색깔 미션', '화면이 말한 색깔 방울만 터뜨려요. 틀리면 1점 빠져요.'],
-  number: ['숫자 순서', '1부터 차례대로 터뜨려요. 한 판 끝내면 보너스 5점!'],
-  bomb:   ['폭탄 조심', '검은 폭탄은 피하고 방울만 터뜨려요. 폭탄은 3점 빠져요.'],
-};
-function syncIdle(){
-  const [name, desc] = MODE_INFO[settings.mode] || MODE_INFO.free;
-  $('#idleMode').textContent = name; $('#idleDesc').textContent = desc;
-}
 /* 놀이 중에 놀이·시간을 바꾸면 다음 판부터 (속도·배경·소리는 바로 바뀜) */
 const inGame = () => state === 'countdown' || state === 'play' || state === 'paused';
 function syncLater(){
   $('#laterNote').hidden = !(inGame() && (settings.mode !== game.mode || settings.time !== game.time));
 }
 document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => {
-  settings.mode = b.dataset.mode; saveSettings(); syncMenu(); syncIdle(); syncLater();
+  settings.mode = b.dataset.mode; saveSettings(); syncMenu(); syncLater();
 }));
 document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
   settings[g.dataset.group] = c.dataset.value; saveSettings(); syncMenu(); syncLater();
+  if (state === 'menu' && g.dataset.group === 'time') $('#time').textContent = settings.time;   // 시작 전에는 고른 시간을 바로 보여 줌
 }));
 syncMenu();
 
@@ -463,7 +440,7 @@ let noBodyT = 0, lastTick = -1;
 let roundCount = 6;            // 지금 숫자 판의 숫자 개수 (도중에 속도를 바꿔도 안 꼬이게)
 /* 지금 하고 있는 판의 놀이·시간 (놀이 중에 설정판에서 바꿔도 다음 판부터 적용) */
 const game = { mode: settings.mode, time: settings.time };
-syncIdle();
+$('#time').textContent = settings.time;
 
 const L = () => LEVELS[settings.level];
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -538,7 +515,7 @@ function startGame(){
   initAudio();
   game.mode = settings.mode; game.time = settings.time;
   resetGame();
-  $('#idle').hidden = true; $('#result').hidden = true; $('#hint').hidden = true;
+  $('#result').hidden = true; $('#hint').hidden = true;
   $('#hud').hidden = false; $('#mission').hidden = true;
   state = 'countdown';
   syncControls();
@@ -575,8 +552,9 @@ function endGame(){
 function goMenu(){
   state = 'menu'; cdTimers.forEach(clearTimeout);
   bubbles = []; parts = []; texts = []; rings = [];
-  $('#hud').hidden = true; $('#hint').hidden = true; $('#banner').hidden = true; $('#result').hidden = true;
-  $('#idle').hidden = false; syncIdle(); syncControls();
+  $('#hint').hidden = true; $('#banner').hidden = true; $('#result').hidden = true; $('#mission').hidden = true;
+  $('#hud').hidden = false; $('#score').textContent = '0'; $('#time').textContent = settings.time; $('#timePill').classList.remove('warn');
+  syncControls();
   try { speechSynthesis.cancel(); } catch(e) {}
 }
 
@@ -607,7 +585,6 @@ function setPanel(show){
 }
 
 $('#btnStart').addEventListener('click', startGame);
-$('#btnGo').addEventListener('click', startGame);
 $('#btnAgain').addEventListener('click', startGame);
 $('#btnHome').addEventListener('click', goMenu);
 $('#btnStop').addEventListener('click', goMenu);
@@ -722,11 +699,11 @@ function drawPark(){
 
 function drawScene(dt){
   ctx.fillStyle = '#0d2440'; ctx.fillRect(0, 0, W, H);
-  const playing = state !== 'menu' && state !== 'result';
+  const playing = state !== 'result';   // 시작 전에도 놀이 화면 그대로 보여 줌
   const camOn = camReady && video.readyState >= 2;
   const useCamOnly = settings.bg === 'camera' && playing && camOn;
-  // 1) 놀이공원 그림: 설명(처음) 화면에서는 숨겨 두고, 시작하기를 누르면 나타남
-  const parkShown = state !== 'menu' && !useCamOnly && drawPark();
+  // 1) 놀이공원 그림
+  const parkShown = !useCamOnly && drawPark();
   if (!parkShown && !useCamOnly) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#16406e'); g.addColorStop(1, '#0d2440');
@@ -741,8 +718,8 @@ function drawScene(dt){
     if (useCamOnly) { ctx.fillStyle = 'rgba(13,36,64,.28)'; ctx.fillRect(0, 0, W, H); }
   }
 
-  // 방울이 떠다니는 메뉴 배경
-  if (state === 'menu' || state === 'result') {
+  // 결과 화면 뒤로 방울이 떠다님
+  if (state === 'result') {
     if (bubbles.length < 9 && Math.random() < dt * 1.5) {
       const r = U * rand(0.04, 0.08);
       bubbles.push({ x:rand(r, W - r), y:H + r, r, vy:-H * rand(0.04, 0.08), sway:rand(10, 30), phase:rand(0, 6), t:0, kind:'normal', ci:randColor() });
@@ -771,7 +748,7 @@ function drawScene(dt){
   }
 
   // 손 표시
-  if (state === 'play' || state === 'countdown' || state === 'paused') {
+  if (state !== 'result') {   // 시작 전에도 손 위치를 보여 줘서 미리 자리를 잡을 수 있게
     for (const p of hitPoints()) {
       ctx.save();
       ctx.shadowColor = p.color; ctx.shadowBlur = 18;
@@ -860,7 +837,7 @@ let last = performance.now();
 function frame(now){
   const raw = (now - last) / 1000; last = now;
   const dt = Math.min(0.05, raw), realDt = Math.min(0.5, raw);
-  if (state !== 'menu' && state !== 'result') detect(now);
+  if (state !== 'result') detect(now);
   update(dt, realDt);
   drawScene(dt);
   requestAnimationFrame(frame);
