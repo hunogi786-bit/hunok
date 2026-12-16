@@ -124,7 +124,7 @@ h1 span{color:var(--sun)}
 <!-- 1) 맨 윗줄: 제목 -->
 <header class="top">
   <h1>비눗방울 <span>팡팡</span></h1>
-  <p class="sub">손과 발을 뻗어서 화면 속 방울을 터뜨려요 · 최대 4명까지 같이</p>
+  <p class="sub">손을 뻗어서 화면 속 방울을 터뜨려요 · 최대 4명까지 같이</p>
 </header>
 
 <main class="layout" id="layout">
@@ -194,16 +194,6 @@ h1 span{color:var(--sun)}
         <button class="chip" type="button" data-value="normal">보통</button>
         <button class="chip" type="button" data-value="fast">빠르게</button>
       </div></div>
-    <div class="group"><span>발로도 터뜨리기</span>
-      <div class="chips" data-group="feet">
-        <button class="chip" type="button" data-value="on">켜기</button>
-        <button class="chip" type="button" data-value="off">끄기 (손만)</button>
-      </div></div>
-    <div class="group"><span>배경</span>
-      <div class="chips" data-group="bg">
-        <button class="chip" type="button" data-value="park">놀이공원 + 내 모습</button>
-        <button class="chip" type="button" data-value="camera">카메라 화면만</button>
-      </div></div>
     <div class="group"><span>소리와 음성 안내</span>
       <div class="chips" data-group="sound">
         <button class="chip" type="button" data-value="on">켜기</button>
@@ -236,8 +226,9 @@ const stageWrap = $('#stageWrap');
 const video = $('#cam');
 
 /* ---------- 설정 ---------- */
-const settings = { mode:'free', time:'60', level:'normal', feet:'on', sound:'on', bg:'park' };
+const settings = { mode:'free', time:'60', level:'normal', sound:'on' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('bubblepop') || '{}')); } catch(e) {}
+delete settings.feet; delete settings.bg;   // 예전에 있던 설정(발, 배경)은 없앰
 function saveSettings(){ try { localStorage.setItem('bubblepop', JSON.stringify(settings)); } catch(e) {} }
 
 function syncMenu(){
@@ -246,7 +237,7 @@ function syncMenu(){
     g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.value === settings[g.dataset.group]));
   });
 }
-/* 놀이 중에 놀이·시간을 바꾸면 다음 판부터 (속도·발·배경·소리는 바로 바뀜) */
+/* 놀이 중에 놀이·시간을 바꾸면 다음 판부터 (속도·소리는 바로 바뀜) */
 const inGame = () => state === 'countdown' || state === 'play' || state === 'paused';
 function syncLater(){
   $('#laterNote').hidden = !(inGame() && (settings.mode !== game.mode || settings.time !== game.time));
@@ -395,7 +386,7 @@ function detect(now){
   lastVideoTime = video.currentTime;
   try { poses = landmarker.detectForVideo(video, now).landmarks || []; } catch(e) { poses = []; }
 }
-/* 손(검지 끝, 없으면 손목)과 발(발끝, 없으면 발목) 좌표. 발은 설정판에서 켜기/끄기 */
+/* 손(검지 끝, 없으면 손목) 좌표. 발로는 터뜨리지 않음 */
 function hitPoints(){
   const pts = [], r = videoRect(), R = U * 0.04;
   const map = l => ({ x: r.x + (1 - l.x) * r.w, y: r.y + l.y * r.h });
@@ -408,10 +399,9 @@ function hitPoints(){
   poses.forEach((p, i) => {
     const color = PLAYER_COLORS[i % PLAYER_COLORS.length];
     const parts = [[19,15,'hand'],[20,16,'hand']];
-    if (settings.feet !== 'off') parts.push([31,27,'foot'],[32,28,'foot']);
     for (const [a, b, kind] of parts) {
       const l = pick(p, a, b); if (!l) continue;
-      const m = map(l); pts.push({ x:m.x, y:m.y, r: kind === 'foot' ? R * 1.1 : R, color, kind });
+      const m = map(l); pts.push({ x:m.x, y:m.y, r:R, color, kind });
     }
   });
   // 화면 터치·마우스: 누르고 있는 손가락마다, 그리고 아주 짧게 톡 친 자리도
@@ -705,23 +695,11 @@ function drawPark(){
 
 function drawScene(dt){
   ctx.fillStyle = '#0d2440'; ctx.fillRect(0, 0, W, H);
-  const playing = state !== 'result';   // 시작 전에도 놀이 화면 그대로 보여 줌
-  const camOn = camReady && video.readyState >= 2;
-  const useCamOnly = settings.bg === 'camera' && playing && camOn;
-  // 1) 놀이공원 그림
-  const parkShown = !useCamOnly && drawPark();
-  if (!parkShown && !useCamOnly) {
+  // 배경은 놀이공원 그림만 (카메라 영상은 화면에 보여 주지 않고, 손 위치를 찾는 데만 씀)
+  if (!drawPark()) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#16406e'); g.addColorStop(1, '#0d2440');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  }
-  // 2) 놀이 중에는 카메라 속 내 모습(거울처럼 좌우반전)을 겹쳐 그림
-  if (playing && camOn) {
-    const r = videoRect();
-    ctx.save(); ctx.globalAlpha = useCamOnly ? 1 : 0.6;
-    ctx.translate(r.x + r.w, r.y); ctx.scale(-1, 1);
-    ctx.drawImage(video, 0, 0, r.w, r.h); ctx.restore();
-    if (useCamOnly) { ctx.fillStyle = 'rgba(13,36,64,.28)'; ctx.fillRect(0, 0, W, H); }
   }
 
   // 결과 화면 뒤로 방울이 떠다님
@@ -753,7 +731,7 @@ function drawScene(dt){
     ctx.fillText(t.text, t.x, t.y - k * U * 0.08);
   }
 
-  // 손·발 표시
+  // 손 표시
   if (state !== 'result') {   // 시작 전에도 손 위치를 보여 줘서 미리 자리를 잡을 수 있게
     for (const p of hitPoints()) {
       ctx.save();
