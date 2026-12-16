@@ -266,7 +266,7 @@ if (!LEVELS[settings.level]) {
   saveSettings(); syncMenu();
 }
 /* 그림 파일을 바꾸면 이 숫자도 바꿔 주세요. 그래야 브라우저가 예전 그림을 쓰지 않고 새 그림을 받아요. */
-const ART_VERSION = '2026-12-15';
+const ART_VERSION = '2026-12-16';
 /* 방울 그림 7가지 (bubbles/ 폴더). hex는 터질 때 튀는 물방울 색 */
 const COLORS = [
   { name:'빨간', hex:'#ff3b3b', file:'red' },
@@ -429,7 +429,7 @@ addEventListener('pointercancel', lift);
 
 /* ---------- 게임 상태 ---------- */
 let state = 'menu';            // menu | countdown | play | paused | result
-let bubbles = [], parts = [], texts = [], rings = [];
+let bubbles = [], parts = [], texts = [], rings = [], booms = [];
 let score = 0, popped = 0, elapsed = 0, spawnT = 0, flash = 0;
 let target = 0, targetT = 0, nextNum = 1, roundsDone = 0, roundWait = 0;
 let noBodyT = 0, lastTick = -1;
@@ -499,7 +499,7 @@ function newColorTarget(first){
 }
 
 function resetGame(){
-  bubbles = []; parts = []; texts = []; rings = [];
+  bubbles = []; parts = []; texts = []; rings = []; booms = [];
   score = 0; popped = 0; elapsed = 0; spawnT = 0; flash = 0; roundsDone = 0; roundWait = 0; noBodyT = 0; lastTick = -1;
   $('#score').textContent = '0';
   $('#time').textContent = game.time;
@@ -547,7 +547,7 @@ function endGame(){
 
 function goMenu(){
   state = 'menu'; cdTimers.forEach(clearTimeout);
-  bubbles = []; parts = []; texts = []; rings = [];
+  bubbles = []; parts = []; texts = []; rings = []; booms = [];
   $('#hint').hidden = true; $('#banner').hidden = true; $('#result').hidden = true; $('#mission').hidden = true;
   $('#hud').hidden = false; $('#score').textContent = '0'; $('#time').textContent = settings.time; $('#timePill').classList.remove('warn');
   syncControls();
@@ -611,7 +611,8 @@ function addScore(n){ score = Math.max(0, score + n); $('#score').textContent = 
 function popBubble(b, pt){
   b.dead = true;
   if (b.kind === 'bomb') {
-    burst(b.x, b.y, '#ff7b22', 26, 1.4); burst(b.x, b.y, '#2a2f36', 10, 1);
+    booms.push({ x:b.x, y:b.y, r:b.r, life:0 });   // 폭탄 터지는 그림
+    burst(b.x, b.y, '#ff7b22', 14, 1.4);
     addScore(-3); floatText(b.x, b.y, '-3', '#ff4d55'); flash = 1; sBomb(); return;
   }
   if (game.mode === 'color' && b.ci !== target) {
@@ -637,6 +638,13 @@ function drawBubble(b){
   if (b.wiggle > 0) x += Math.sin(b.wiggle * 60) * r * 0.12;
   ctx.save();
   if (b.kind === 'bomb') {
+    if (bombImg.complete && bombImg.naturalWidth) {
+      // 폭탄 그림: 공 부분(그림 안 중심 100,211 / 반지름 100)이 방울 크기에 딱 맞게
+      const k = r / 100, tilt = Math.sin(b.t * 6) * 0.06;
+      ctx.translate(x, y); ctx.rotate(tilt);
+      ctx.drawImage(bombImg, -100 * k, -211 * k, bombImg.naturalWidth * k, bombImg.naturalHeight * k);
+      ctx.restore(); return;
+    }
     const g = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
     g.addColorStop(0, '#6b7380'); g.addColorStop(1, '#16191e');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
@@ -683,6 +691,22 @@ function drawBubble(b){
 }
 
 /* 놀이공원 배경 그림 (화면을 꽉 채우게) */
+/* 폭탄 그림과 폭탄 터지는 그림 */
+const bombImg = new Image(); bombImg.src = `bomb.webp?v=${ART_VERSION}`;
+const boomImg = new Image(); boomImg.src = `boom.webp?v=${ART_VERSION}`;
+function drawBooms(){
+  for (const e of booms) {
+    const k = e.life / 0.7, grow = 1 - Math.pow(1 - Math.min(1, k * 1.6), 3);
+    const size = e.r * (1.6 + 2.2 * grow), alpha = k < 0.55 ? 1 : Math.max(0, 1 - (k - 0.55) / 0.45);
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (boomImg.complete && boomImg.naturalWidth) {
+      const w = size * 2, h = w * boomImg.naturalHeight / boomImg.naturalWidth;
+      ctx.translate(e.x, e.y); ctx.rotate(e.life * 0.4);
+      ctx.drawImage(boomImg, -w / 2, -h / 2, w, h);
+    } else { ctx.fillStyle = '#ff7b22'; ctx.beginPath(); ctx.arc(e.x, e.y, size, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+}
 const park = new Image();
 park.src = `park.webp?v=${ART_VERSION}`;
 function drawPark(){
@@ -711,6 +735,7 @@ function drawScene(dt){
   }
 
   for (const b of bubbles) drawBubble(b);
+  drawBooms();
 
   // 효과
   for (const g of rings) {
@@ -812,6 +837,8 @@ function update(dt, realDt){
   parts = parts.filter(p => p.life < p.max);
   for (const g of rings) { g.life += dt; g.r += dt * U * 0.35; }
   rings = rings.filter(g => g.life < 0.35);
+  for (const e of booms) e.life += dt;
+  booms = booms.filter(e => e.life < 0.7);
   for (const t of texts) t.life += dt;
   texts = texts.filter(t => t.life < 0.9);
   if (flash > 0) flash = Math.max(0, flash - dt * 2.5);

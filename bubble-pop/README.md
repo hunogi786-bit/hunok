@@ -58,4 +58,4 @@
 몸 인식에는 Google MediaPipe의 Pose Landmarker를 사용합니다.
 
 ## 그림을 바꿀 때
-`park.webp`(배경)나 `bubbles/` 폴더의 방울 그림을 같은 이름으로 바꿨다면, `index.html`의 `ART_VERSION` 값도 바꿔 주세요(예: 날짜). 그래야 브라우저가 예전 그림을 쓰지 않고 새 그림을 받아요.
+`park.webp`(배경), `bomb.webp`(폭탄), `boom.webp`(폭탄 터지는 그림), `bubbles/` 폴더의 방울 그림을 같은 이름으로 바꿨다면, `index.html`의 `ART_VERSION` 값도 바꿔 주세요(예: 날짜). 그래야 브라우저가 예전 그림을 쓰지 않고 새 그림을 받아요.
