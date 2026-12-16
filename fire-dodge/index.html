@@ -161,20 +161,13 @@ h1 span{color:var(--fire)}
       <button class="hide-btn" id="btnHidePanel" type="button" title="놀이 화면을 더 크게">숨기기 ▶</button>
     </div>
 
-    <div class="group"><span>불 개수 <small>(한 번에 떨어지는 불)</small></span>
-      <div class="chips" data-group="count">
-        <button class="chip num" type="button" data-value="1" aria-label="1개">1</button>
-        <button class="chip num" type="button" data-value="2" aria-label="2개">2</button>
-        <button class="chip num" type="button" data-value="3" aria-label="3개">3</button>
-        <button class="chip num" type="button" data-value="4" aria-label="4개">4</button>
-        <button class="chip num" type="button" data-value="5" aria-label="5개">5</button>
-      </div></div>
-    <div class="group"><span>시작 단계 <small>(1 느리게 → 3 빠르게)</small></span>
+    <div class="group"><span>시작 단계</span>
       <div class="chips" data-group="stage">
         <button class="chip" type="button" data-value="1">1단계</button>
         <button class="chip" type="button" data-value="2">2단계</button>
         <button class="chip" type="button" data-value="3">3단계</button>
-      </div></div>
+      </div>
+      <p class="note" style="margin:0">1단계: 느리게 · 불 2개<br>2단계: 보통 · 불 3개<br>3단계: 빠르게 · 불 5개</p></div>
     <div class="group"><span>다음 단계까지 피할 불</span>
       <div class="chips" data-group="goal">
         <button class="chip" type="button" data-value="10">10개</button>
@@ -233,15 +226,15 @@ const bot  = new Image();  bot.src   = `entrybot.webp?v=${ART_VERSION}`;
 const fireImg = new Image(); fireImg.src = `fire.webp?v=${ART_VERSION}`;
 
 /* 단계: 불이 하늘에서 얼음판까지 떨어지는 시간(초) */
-const STAGES = { 1:{ fall:4.2, name:'느리게' }, 2:{ fall:2.9, name:'보통' }, 3:{ fall:1.9, name:'빠르게' } };
+const STAGES = { 1:{ fall:4.2, count:2, name:'느리게' }, 2:{ fall:2.9, count:3, name:'보통' }, 3:{ fall:1.9, count:5, name:'빠르게' } };   // count: 한 번에 떨어지는 불 개수
 
 /* ---------- 설정 ---------- */
-const settings = { count:'1', stage:'1', goal:'10', lives:'3', control:'hand', sound:'on' };
+const settings = { stage:'1', goal:'10', lives:'3', control:'hand', sound:'on' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('firedodge') || '{}')); } catch(e) {}
 if (settings.speed) { settings.stage = { slow:'1', normal:'2', fast:'3' }[settings.speed] || '1'; delete settings.speed; }   // 예전 '불 빠르기' 설정 옮기기
 if (!STAGES[settings.stage]) settings.stage = '1';
 if (!['10','15','20'].includes(settings.goal)) settings.goal = '10';
-if (!['1','2','3','4','5'].includes(settings.count)) settings.count = '1';
+delete settings.count;   // 불 개수는 이제 단계에 따라 정해져요
 if (!['1','2','3'].includes(settings.lives)) settings.lives = '3';
 function saveSettings(){ try { localStorage.setItem('firedodge', JSON.stringify(settings)); } catch(e) {} }
 function syncMenu(){
@@ -445,7 +438,7 @@ function stageClear(){
   state = 'clear'; syncControls();
   [0,2,4,7].forEach((n,i) => tone([523,587,659,784,880,1047,1175,1319][n], 0.22, 'triangle', 0.22, null, i*0.1));
   $('#clearTitle').textContent = `${stage}단계 성공!`;
-  $('#clearText').textContent = `불 ${stageDodged}개를 피했어요. 다음은 ${stage + 1}단계 (${STAGES[stage + 1].name})예요.`;
+  $('#clearText').textContent = `불 ${stageDodged}개를 피했어요. 다음은 ${stage + 1}단계 (${STAGES[stage + 1].name}, 불 ${STAGES[stage + 1].count}개)예요.`;
   $('#btnNextCard').textContent = `${stage + 1}단계로 ▶`;
   $('#banner').hidden = true; $('#clearCard').hidden = false;
 }
@@ -457,7 +450,7 @@ function nextStage(){
   lives = Number(gameLives); drawHearts(lives, lives); showStage();
   $('#clearCard').hidden = true;
   state = 'countdown'; syncControls();
-  banner(`${stage}단계! (${STAGES[stage].name})`, 1300); sBeep(true);
+  banner(`${stage}단계! 불 ${STAGES[stage].count}개`, 1300); sBeep(true);
   cdTimers.push(setTimeout(() => { if (state === 'countdown') { state = 'play'; syncControls(); } }, 1400));
 }
 function endGame(win = false){
@@ -530,7 +523,7 @@ function botBox(){
 function update(dt, realDt){
   if (state !== 'paused') moveBot(realDt);
   if (state === 'play') {
-    const want = Number(settings.count);
+    const want = STAGES[stage].count;
     while (fires.filter(f => !f.gone).length < want) fires.push(newFire(fires.length ? rand(0.2, 1) : 0.2));
     const fy = floorY(), fh = U * 0.13, B = botBox();
     for (const f of fires) {
