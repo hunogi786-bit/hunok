@@ -67,8 +67,13 @@ h1 span{color:var(--fire)}
 .big{font-family:var(--display);font-size:clamp(24px,2.4vw,32px);border:0;border-radius:20px;padding:12px 30px;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 6px 0 #c63c41}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #c63c41}
 .big.alt{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}
-.peek{position:absolute;right:12px;bottom:12px;font-family:var(--display);font-size:20px;border:0;border-radius:16px;padding:10px 18px;background:rgba(255,253,247,.92);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.peek{position:absolute;left:12px;bottom:12px;font-family:var(--display);font-size:20px;border:0;border-radius:16px;padding:10px 18px;background:rgba(255,253,247,.92);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 
+.stagepill b{font-size:clamp(24px,2.8vw,40px)}
+.next-arrow{position:absolute;right:12px;bottom:12px;font-family:var(--display);font-size:clamp(22px,2.4vw,32px);border:0;border-radius:18px;padding:10px 22px;background:var(--mint);color:#fff;cursor:pointer;box-shadow:0 5px 0 #168a7d}
+.next-arrow:active{transform:translateY(3px);box-shadow:0 2px 0 #168a7d}
+.clear-title{font-family:var(--display);font-size:clamp(40px,6vw,80px);line-height:1.05;color:var(--mint)}
+.big.go{background:var(--mint);box-shadow:0 6px 0 #168a7d;font-size:clamp(28px,3vw,40px);padding:14px 36px}
 .panel{background:var(--card);border-radius:22px;padding:12px 14px 0;display:flex;flex-direction:column;gap:9px;overflow:auto;min-height:0}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .panel h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0}
@@ -77,6 +82,8 @@ h1 span{color:var(--fire)}
 .group>span{font-family:var(--display);font-size:23px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-family:var(--display);font-size:21px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.chip.num{min-width:52px}
+.group>span small{font-size:16px;color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .later{margin:0;font-size:17px;color:#9a5b00;background:#fff4d6;border-radius:10px;padding:6px 10px}
 .status{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--muted);line-height:1.4}
@@ -99,7 +106,7 @@ h1 span{color:var(--fire)}
   .panel{overflow:visible}
   .dock{position:static}
 }
-@media (max-width:600px){.pill small{display:none}.pill{padding:4px 12px}.hud{padding:8px}}
+@media (max-width:600px){.pill small{display:none}.pill{padding:4px 12px}.hud{padding:8px}.next-arrow{font-size:18px;padding:6px 14px;right:8px;bottom:8px}}
 @media (prefers-reduced-motion:reduce){.banner.pop{animation:none}}
 </style>
 </head>
@@ -117,6 +124,7 @@ h1 span{color:var(--fire)}
 
     <div class="hud" id="hud">
       <div class="pill"><small>피한 불</small><b id="score">0</b></div>
+      <div class="pill stagepill"><b id="stageInfo">1단계 · 0/10</b></div>
       <div class="pill"><small>목숨</small><span class="hearts" id="hearts"></span></div>
     </div>
     <div class="banner" id="banner" hidden></div>
@@ -135,6 +143,15 @@ h1 span{color:var(--fire)}
       </div>
     </div>
 
+    <div class="center dim" id="clearCard" hidden>
+      <div class="card">
+        <div class="clear-title" id="clearTitle">1단계 성공!</div>
+        <p id="clearText" style="margin:0;font-size:clamp(18px,1.8vw,24px)"></p>
+        <button class="big go" id="btnNextCard" type="button">2단계로 ▶</button>
+      </div>
+    </div>
+
+    <button class="next-arrow" id="btnNext" type="button" hidden>다음 단계 ▶</button>
     <button class="peek" id="btnShowPanel" type="button" hidden>⚙ 설정 보이기</button>
   </section>
 
@@ -144,25 +161,33 @@ h1 span{color:var(--fire)}
       <button class="hide-btn" id="btnHidePanel" type="button" title="놀이 화면을 더 크게">숨기기 ▶</button>
     </div>
 
-    <div class="group"><span>불 개수</span>
+    <div class="group"><span>불 개수 <small>(한 번에 떨어지는 불)</small></span>
       <div class="chips" data-group="count">
-        <button class="chip" type="button" data-value="1">1개</button>
-        <button class="chip" type="button" data-value="2">2개</button>
-        <button class="chip" type="button" data-value="3">3개</button>
+        <button class="chip num" type="button" data-value="1" aria-label="1개">1</button>
+        <button class="chip num" type="button" data-value="2" aria-label="2개">2</button>
+        <button class="chip num" type="button" data-value="3" aria-label="3개">3</button>
+        <button class="chip num" type="button" data-value="4" aria-label="4개">4</button>
+        <button class="chip num" type="button" data-value="5" aria-label="5개">5</button>
       </div></div>
-    <div class="group"><span>불 빠르기</span>
-      <div class="chips" data-group="speed">
-        <button class="chip" type="button" data-value="slow">느리게</button>
-        <button class="chip" type="button" data-value="normal">보통</button>
-        <button class="chip" type="button" data-value="fast">빠르게</button>
+    <div class="group"><span>시작 단계 <small>(1 느리게 → 3 빠르게)</small></span>
+      <div class="chips" data-group="stage">
+        <button class="chip" type="button" data-value="1">1단계</button>
+        <button class="chip" type="button" data-value="2">2단계</button>
+        <button class="chip" type="button" data-value="3">3단계</button>
+      </div></div>
+    <div class="group"><span>다음 단계까지 피할 불</span>
+      <div class="chips" data-group="goal">
+        <button class="chip" type="button" data-value="10">10개</button>
+        <button class="chip" type="button" data-value="15">15개</button>
+        <button class="chip" type="button" data-value="20">20개</button>
       </div></div>
     <div class="group"><span>목숨</span>
       <div class="chips" data-group="lives">
         <button class="chip" type="button" data-value="1">1개</button>
+        <button class="chip" type="button" data-value="2">2개</button>
         <button class="chip" type="button" data-value="3">3개</button>
-        <button class="chip" type="button" data-value="5">5개</button>
       </div></div>
-    <p class="later" id="laterNote" hidden>목숨은 다음 판부터 바뀌어요</p>
+    <p class="later" id="laterNote" hidden>바꾼 단계·목숨 설정은 다음 판부터 적용돼요</p>
     <div class="group"><span>움직이는 방법</span>
       <div class="chips" data-group="control">
         <button class="chip" type="button" data-value="hand">키보드·마우스·터치</button>
@@ -176,7 +201,8 @@ h1 span{color:var(--fire)}
 
     <p class="note">키보드 ← → 키, 또는 화면을 누르거나 끌면 엔트리봇이 그쪽으로 가요.
       '몸으로'를 고르면 카메라 앞에서 옆으로 걸어가는 대로 엔트리봇이 움직여요. 영상은 이 컴퓨터 안에서만 처리되고 저장되거나 전송되지 않아요.
-      단축키: Enter 시작 · Space 일시정지 · F 전체화면</p>
+      정한 개수만큼 불을 피하면 다음 단계로 가요. 화면 아래 '다음 단계 ▶'를 누르면 바로 넘어가요.
+      단축키: Enter 시작 · Space 일시정지 · N 다음 단계 · F 전체화면</p>
 
     <div class="dock">
       <div class="status" id="statusRow" hidden><span class="dot wait" id="camDot"></span><span id="camText"></span></div>
@@ -201,32 +227,37 @@ const stageWrap = $('#stageWrap');
 const video = $('#cam');
 
 /* 그림 파일을 바꾸면 이 값도 바꿔 주세요 (브라우저가 예전 그림을 쓰지 않게) */
-const ART_VERSION = '2026-12-16';
+const ART_VERSION = '2026-12-16b';
 const rink = new Image();  rink.src  = `rink.webp?v=${ART_VERSION}`;
 const bot  = new Image();  bot.src   = `entrybot.webp?v=${ART_VERSION}`;
 const fireImg = new Image(); fireImg.src = `fire.webp?v=${ART_VERSION}`;
 
-/* 불 빠르기: 하늘에서 얼음판까지 떨어지는 시간(초) */
-const SPEEDS = { slow:4.2, normal:2.9, fast:1.9 };
+/* 단계: 불이 하늘에서 얼음판까지 떨어지는 시간(초) */
+const STAGES = { 1:{ fall:4.2, name:'느리게' }, 2:{ fall:2.9, name:'보통' }, 3:{ fall:1.9, name:'빠르게' } };
 
 /* ---------- 설정 ---------- */
-const settings = { count:'1', speed:'normal', lives:'3', control:'hand', sound:'on' };
+const settings = { count:'1', stage:'1', goal:'10', lives:'3', control:'hand', sound:'on' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('firedodge') || '{}')); } catch(e) {}
-if (!SPEEDS[settings.speed]) settings.speed = 'normal';
+if (settings.speed) { settings.stage = { slow:'1', normal:'2', fast:'3' }[settings.speed] || '1'; delete settings.speed; }   // 예전 '불 빠르기' 설정 옮기기
+if (!STAGES[settings.stage]) settings.stage = '1';
+if (!['10','15','20'].includes(settings.goal)) settings.goal = '10';
+if (!['1','2','3','4','5'].includes(settings.count)) settings.count = '1';
+if (!['1','2','3'].includes(settings.lives)) settings.lives = '3';
 function saveSettings(){ try { localStorage.setItem('firedodge', JSON.stringify(settings)); } catch(e) {} }
 function syncMenu(){
   document.querySelectorAll('.chips').forEach(g => {
     g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.value === settings[g.dataset.group]));
   });
 }
-const inGame = () => ['countdown','play','paused'].includes(state);
-let gameLives = settings.lives;
-function syncLater(){ $('#laterNote').hidden = !(inGame() && settings.lives !== gameLives); }
+const inGame = () => ['countdown','play','paused','clear','over'].includes(state);
+let gameLives = settings.lives, gameStart = settings.stage, gameGoal = settings.goal;
+function syncLater(){ $('#laterNote').hidden = !(inGame() && (settings.lives !== gameLives || settings.stage !== gameStart || settings.goal !== gameGoal)); }
 document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
   settings[g.dataset.group] = c.dataset.value; saveSettings(); syncMenu(); syncLater();
   if (g.dataset.group === 'control') syncControlMode();
   if (g.dataset.group === 'lives' && !inGame()) drawHearts(Number(settings.lives), Number(settings.lives));
+  if (!inGame()) { stage = Number(settings.stage); stageDodged = 0; showStage(Number(settings.goal)); }
 }));
 syncMenu();
 
@@ -369,8 +400,11 @@ function moveBot(dt){
 /* ---------- 게임 ---------- */
 let state = 'menu';   // menu | countdown | play | paused | result
 let fires = [], puffs = [], texts = [], score = 0, lives = 3, hurtT = 0, shake = 0, cdTimers = [];
+let stage = Number(settings.stage), stageDodged = 0;
+function showStage(goal = Number(gameGoal)){ $('#stageInfo').textContent = `${stage}단계 · ${stageDodged}/${goal}`; }
 function drawHearts(n, max){ $('#hearts').innerHTML = Array.from({ length:max }, (_, i) => `<span class="${i < n ? 'on' : 'off'}">♥</span>`).join(''); }
 drawHearts(Number(settings.lives), Number(settings.lives));
+showStage(Number(settings.goal));
 
 let bannerTimer = 0;
 function banner(text, ms = 1300){
@@ -387,35 +421,59 @@ function newFire(delay = rand(0, 0.9)){
     x = Math.random() < 0.5 ? Math.max(0.05, Math.min(0.95, botX + rand(-0.18, 0.18))) : rand(0.05, 0.95);
     if (fires.every(f => Math.abs(f.x - x) > 0.14)) break;
   }
-  return { x, y:-0.15, wait:delay, t:Math.random() * 10, vy:1 / SPEEDS[settings.speed] * rand(0.9, 1.1) };
+  return { x, y:-0.15, wait:delay, t:Math.random() * 10, vy:1 / STAGES[stage].fall };
 }
 function startGame(){
   initAudio();
   cdTimers.forEach(clearTimeout); cdTimers = [];
-  gameLives = settings.lives; lives = Number(settings.lives);
+  gameLives = settings.lives; gameStart = settings.stage; gameGoal = settings.goal;
+  lives = Number(gameLives); stage = Number(gameStart); stageDodged = 0;
   fires = []; puffs = []; texts = []; score = 0; hurtT = 0;
-  $('#score').textContent = '0'; drawHearts(lives, lives);
-  $('#result').hidden = true; $('#hud').hidden = false;
+  $('#score').textContent = '0'; drawHearts(lives, lives); showStage();
+  $('#result').hidden = true; $('#clearCard').hidden = true; $('#hud').hidden = false;
   state = 'countdown'; syncControls();
-  ['3', '2', '1', '시작!'].forEach((s, i) => cdTimers.push(setTimeout(() => {
+  [`${stage}단계`, '3', '2', '1', '시작!'].forEach((s, i) => cdTimers.push(setTimeout(() => {
     if (state !== 'countdown') return;
-    banner(s, i === 3 ? 700 : 0); sBeep(i === 3);
-    if (i === 3) { state = 'play'; syncControls(); }
+    banner(s, i === 4 ? 700 : 0); sBeep(i === 4);
+    if (i === 4) { state = 'play'; syncControls(); }
   }, i * 800)));
 }
-function endGame(){
+/* 정한 개수만큼 피하면 단계 성공 */
+function stageClear(){
+  fires = [];
+  if (stage >= 3) { cdTimers.push(setTimeout(() => endGame(true), 500)); state = 'over'; syncControls(); return; }
+  state = 'clear'; syncControls();
+  [0,2,4,7].forEach((n,i) => tone([523,587,659,784,880,1047,1175,1319][n], 0.22, 'triangle', 0.22, null, i*0.1));
+  $('#clearTitle').textContent = `${stage}단계 성공!`;
+  $('#clearText').textContent = `불 ${stageDodged}개를 피했어요. 다음은 ${stage + 1}단계 (${STAGES[stage + 1].name})예요.`;
+  $('#btnNextCard').textContent = `${stage + 1}단계로 ▶`;
+  $('#banner').hidden = true; $('#clearCard').hidden = false;
+}
+/* 다음 단계로 (화살표 버튼) */
+function nextStage(){
+  if (!(state === 'play' || state === 'paused' || state === 'clear') || stage >= 3) return;
+  initAudio(); cdTimers.forEach(clearTimeout); cdTimers = [];
+  stage++; stageDodged = 0; fires = []; hurtT = 0;
+  lives = Number(gameLives); drawHearts(lives, lives); showStage();
+  $('#clearCard').hidden = true;
+  state = 'countdown'; syncControls();
+  banner(`${stage}단계! (${STAGES[stage].name})`, 1300); sBeep(true);
+  cdTimers.push(setTimeout(() => { if (state === 'countdown') { state = 'play'; syncControls(); } }, 1400));
+}
+function endGame(win = false){
   state = 'result'; fires = []; sEnd(); syncControls();
   let best = 0; try { best = Number(localStorage.getItem('firedodge-best') || 0); } catch(e) {}
   const isNew = score > best; if (isNew) { best = score; try { localStorage.setItem('firedodge-best', String(score)); } catch(e) {} }
   $('#finalScore').textContent = score + '개';
-  $('#finalText').textContent = score >= 30 ? '불 피하기 박사예요!' : score >= 12 ? '아주 잘 피했어요!' : '잘했어요! 한 번 더 해 볼까요?';
+  $('#finalText').textContent = win ? '🎉 3단계까지 모두 성공! 불 피하기 박사예요!' : `${stage}단계까지 왔어요. ` + (score >= 12 ? '아주 잘 피했어요!' : '잘했어요! 한 번 더 해 볼까요?');
   $('#bestText').textContent = isNew && score > 0 ? `🏆 새 최고 기록! ${best}개` : `이 컴퓨터 최고 기록: ${best}개`;
   $('#bestText').classList.toggle('new', isNew && score > 0);
   $('#banner').hidden = true; $('#result').hidden = false;
 }
 function goMenu(){
   state = 'menu'; cdTimers.forEach(clearTimeout); fires = []; puffs = []; texts = [];
-  $('#result').hidden = true; $('#banner').hidden = true; $('#score').textContent = '0';
+  stage = Number(settings.stage); stageDodged = 0; showStage(Number(settings.goal));
+  $('#clearCard').hidden = true; $('#result').hidden = true; $('#banner').hidden = true; $('#score').textContent = '0';
   drawHearts(Number(settings.lives), Number(settings.lives)); syncControls();
 }
 function togglePause(){
@@ -433,6 +491,7 @@ function syncControls(){
   $('#btnPause').disabled = !(state === 'play' || state === 'paused');
   $('#btnPause').textContent = state === 'paused' ? '계속하기' : '일시정지';
   $('#btnStop').disabled = !(g || state === 'result');
+  $('#btnNext').hidden = !((state === 'play' || state === 'paused') && stage < 3);
   $('#btnFull').textContent = document.fullscreenElement ? '전체화면 끄기' : '전체화면';
   syncLater();
 }
@@ -446,6 +505,8 @@ $('#btnAgain').addEventListener('click', startGame);
 $('#btnHome').addEventListener('click', goMenu);
 $('#btnStop').addEventListener('click', goMenu);
 $('#btnPause').addEventListener('click', togglePause);
+$('#btnNext').addEventListener('click', nextStage);
+$('#btnNextCard').addEventListener('click', nextStage);
 $('#btnFull').addEventListener('click', toggleFull);
 $('#btnHidePanel').addEventListener('click', () => setPanel(false));
 $('#btnShowPanel').addEventListener('click', () => setPanel(true));
@@ -455,6 +516,7 @@ addEventListener('keydown', e => {
   const onButton = e.target.closest && e.target.closest('button');
   if (e.code === 'Space') { e.preventDefault(); togglePause(); }
   else if (e.key === 'Enter' && !onButton && (state === 'menu' || state === 'result')) { e.preventDefault(); startGame(); }
+  else if (e.key === 'n' || e.key === 'N' || (e.key === 'Enter' && state === 'clear' && !onButton)) { e.preventDefault(); nextStage(); }
   else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) toggleFull();
 });
 syncControlMode();
@@ -475,7 +537,6 @@ function update(dt, realDt){
       if (f.gone) continue;
       f.t += dt;
       if (f.wait > 0) { f.wait -= dt; continue; }
-      f.vy = 1 / SPEEDS[settings.speed];   // 빠르기를 바꾸면 바로 적용
       f.y += f.vy * dt * (fy / H + 0.15);
       const px = f.x * W, py = f.y * H, r = fh * 0.3;
       // 엔트리봇에 닿았는지 (타원 안에 불의 아래쪽 동그라미가 들어오면)
@@ -488,9 +549,9 @@ function update(dt, realDt){
         continue;
       }
       if (py >= fy - fh * 0.15) {   // 얼음판에 닿음 = 피했다!
-        f.gone = true; score++; $('#score').textContent = score; sDodge(score); sFizz();
+        f.gone = true; score++; stageDodged++; $('#score').textContent = score; showStage(); sDodge(score); sFizz();
         for (let i = 0; i < 10; i++) puffs.push({ x:px, y:fy - 6, vx:rand(-90, 90), vy:rand(-120, -30), life:0, max:rand(0.5, 0.9), c:'rgba(255,255,255,.9)', s:rand(5, 11) });
-        if (score % 10 === 0) banner(`${score}개 피했어요!`, 1100);
+        if (stageDodged >= Number(gameGoal)) { stageClear(); break; }
       }
     }
     fires = fires.filter(f => !f.gone);
@@ -531,11 +592,7 @@ function drawScene(now){
   // 불
   const fh = U * 0.13;
   for (const f of fires) {
-    if (f.wait > 0) {   // 떨어지기 직전: 위쪽에 작은 불씨로 예고
-      ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(now / 80);
-      ctx.fillStyle = '#ffb12b'; ctx.beginPath(); ctx.arc(f.x * W, 10, 7, 0, 7); ctx.fill(); ctx.restore();
-      continue;
-    }
+    if (f.wait > 0) continue;   // 미리 알려 주지 않아요 (어디서 떨어질지 모르게)
     if (!(fireImg.complete && fireImg.naturalWidth)) continue;
     const fw = fh * fireImg.naturalWidth / fireImg.naturalHeight, flick = 1 + 0.08 * Math.sin(f.t * 22);
     ctx.save(); ctx.translate(f.x * W, f.y * H);
@@ -567,7 +624,7 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* 시험용(읽기 전용) */
-window.__fire = { state: () => ({ state, score, lives, botX, fires: fires.length }) };
+window.__fire = { state: () => ({ state, score, lives, botX, fires: fires.length, stage, stageDodged }) };
 </script>
 </body>
 </html>
