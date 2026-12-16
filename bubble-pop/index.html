@@ -92,6 +92,9 @@ h1 span{color:var(--sun)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-family:var(--display);font-size:21px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+[data-group=level] .chip{min-width:52px}
+.group>span small{font-size:16px;color:var(--muted)}
+.lvl-note{margin:0;font-size:17px;color:var(--muted)}
 .later{margin:0;font-size:17px;color:#9a5b00;background:#fff4d6;border-radius:10px;padding:6px 10px}
 .status{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--muted);line-height:1.4}
 .dot{width:12px;height:12px;border-radius:50%;background:#c9c2b2;flex:none}
@@ -188,12 +191,15 @@ h1 span{color:var(--sun)}
         <button class="chip" type="button" data-value="120">2분</button>
       </div></div>
     <p class="later" id="laterNote" hidden>놀이와 시간은 다음 판부터 바뀌어요</p>
-    <div class="group"><span>방울 속도</span>
+    <div class="group"><span>방울 속도 <small>(1 느림 → 5 빠름)</small></span>
       <div class="chips" data-group="level">
-        <button class="chip" type="button" data-value="slow">느리게</button>
-        <button class="chip" type="button" data-value="normal">보통</button>
-        <button class="chip" type="button" data-value="fast">빠르게</button>
-      </div></div>
+        <button class="chip" type="button" data-value="1" aria-label="1단계">1</button>
+        <button class="chip" type="button" data-value="2" aria-label="2단계">2</button>
+        <button class="chip" type="button" data-value="3" aria-label="3단계">3</button>
+        <button class="chip" type="button" data-value="4" aria-label="4단계">4</button>
+        <button class="chip" type="button" data-value="5" aria-label="5단계">5</button>
+      </div>
+      <p class="lvl-note" id="lvlNote"></p></div>
     <div class="group"><span>소리와 음성 안내</span>
       <div class="chips" data-group="sound">
         <button class="chip" type="button" data-value="on">켜기</button>
@@ -226,7 +232,7 @@ const stageWrap = $('#stageWrap');
 const video = $('#cam');
 
 /* ---------- 설정 ---------- */
-const settings = { mode:'free', time:'60', level:'normal', sound:'on' };
+const settings = { mode:'free', time:'60', level:'2', sound:'on' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('bubblepop') || '{}')); } catch(e) {}
 delete settings.feet; delete settings.bg;   // 예전에 있던 설정(발, 배경)은 없앰
 function saveSettings(){ try { localStorage.setItem('bubblepop', JSON.stringify(settings)); } catch(e) {} }
@@ -252,21 +258,29 @@ document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e =
 }));
 syncMenu();
 
-/* 방울 속도 3단계
+/* 방울 속도 5단계 (1단계가 가장 느리고, 5단계가 가장 빠름)
    r: 방울 크기(화면 짧은 쪽 대비) · speed: 1초에 오르는 거리(화면 높이 대비)
    every: 새 방울이 나오는 간격(초) · max: 화면에 동시에 있는 최대 방울 수 · numCount: 숫자 순서 놀이의 한 판 숫자 개수 */
 const LEVELS = {
-  slow:   { r:0.085, speed:0.070, every:0.75, max:11, numCount:5 },  // 느리게: 바닥→천장 약 14초, 1분에 약 80개
-  normal: { r:0.070, speed:0.100, every:0.50, max:16, numCount:6 },  // 보통: 약 10초, 1분에 약 120개
-  fast:   { r:0.058, speed:0.145, every:0.32, max:22, numCount:8 },  // 빠르게: 약 7초, 1분에 약 190개
+  '1': { r:0.085, speed:0.070, every:0.75, max:11, numCount:5,  name:'아주 느리게', secs:14 },  // 1분에 약 80개
+  '2': { r:0.070, speed:0.100, every:0.50, max:16, numCount:6,  name:'보통',       secs:10 },  // 1분에 약 120개
+  '3': { r:0.058, speed:0.145, every:0.32, max:22, numCount:8,  name:'빠르게',     secs:7 },   // 1분에 약 190개
+  '4': { r:0.052, speed:0.200, every:0.25, max:26, numCount:9,  name:'아주 빠르게', secs:5 },   // 1분에 약 240개
+  '5': { r:0.047, speed:0.270, every:0.19, max:30, numCount:10, name:'번개처럼',   secs:3.7 }, // 1분에 약 320개
 };
-// 예전 5단계 설정이 저장된 컴퓨터는 가까운 단계로 바꿔 줌
+// 예전 3단계(느리게·보통·빠르게) 설정이 저장된 컴퓨터는 같은 빠르기의 단계로 바꿔 줌
 if (!LEVELS[settings.level]) {
-  settings.level = { '1':'slow', '2':'slow', '4':'fast', '5':'fast', easy:'slow', hard:'fast' }[settings.level] || 'normal';
+  settings.level = { slow:'1', normal:'2', fast:'3', easy:'1', hard:'3' }[settings.level] || '2';
   saveSettings(); syncMenu();
 }
+function syncLevelNote(){
+  const v = LEVELS[settings.level];
+  $('#lvlNote').textContent = `${v.name} · 방울이 바닥에서 위까지 약 ${v.secs}초`;
+}
+syncLevelNote();
+document.querySelector('[data-group=level]').addEventListener('click', () => syncLevelNote());
 /* 그림 파일을 바꾸면 이 숫자도 바꿔 주세요. 그래야 브라우저가 예전 그림을 쓰지 않고 새 그림을 받아요. */
-const ART_VERSION = '2026-12-15';
+const ART_VERSION = '2026-12-16';
 /* 방울 그림 7가지 (bubbles/ 폴더). hex는 터질 때 튀는 물방울 색 */
 const COLORS = [
   { name:'빨간', hex:'#ff3b3b', file:'red' },
@@ -429,7 +443,7 @@ addEventListener('pointercancel', lift);
 
 /* ---------- 게임 상태 ---------- */
 let state = 'menu';            // menu | countdown | play | paused | result
-let bubbles = [], parts = [], texts = [], rings = [];
+let bubbles = [], parts = [], texts = [], rings = [], booms = [];
 let score = 0, popped = 0, elapsed = 0, spawnT = 0, flash = 0;
 let target = 0, targetT = 0, nextNum = 1, roundsDone = 0, roundWait = 0;
 let noBodyT = 0, lastTick = -1;
@@ -499,7 +513,7 @@ function newColorTarget(first){
 }
 
 function resetGame(){
-  bubbles = []; parts = []; texts = []; rings = [];
+  bubbles = []; parts = []; texts = []; rings = []; booms = [];
   score = 0; popped = 0; elapsed = 0; spawnT = 0; flash = 0; roundsDone = 0; roundWait = 0; noBodyT = 0; lastTick = -1;
   $('#score').textContent = '0';
   $('#time').textContent = game.time;
@@ -547,7 +561,7 @@ function endGame(){
 
 function goMenu(){
   state = 'menu'; cdTimers.forEach(clearTimeout);
-  bubbles = []; parts = []; texts = []; rings = [];
+  bubbles = []; parts = []; texts = []; rings = []; booms = [];
   $('#hint').hidden = true; $('#banner').hidden = true; $('#result').hidden = true; $('#mission').hidden = true;
   $('#hud').hidden = false; $('#score').textContent = '0'; $('#time').textContent = settings.time; $('#timePill').classList.remove('warn');
   syncControls();
@@ -611,7 +625,8 @@ function addScore(n){ score = Math.max(0, score + n); $('#score').textContent = 
 function popBubble(b, pt){
   b.dead = true;
   if (b.kind === 'bomb') {
-    burst(b.x, b.y, '#ff7b22', 26, 1.4); burst(b.x, b.y, '#2a2f36', 10, 1);
+    booms.push({ x:b.x, y:b.y, r:b.r, life:0 });   // 폭탄 터지는 그림
+    burst(b.x, b.y, '#ff7b22', 14, 1.4);
     addScore(-3); floatText(b.x, b.y, '-3', '#ff4d55'); flash = 1; sBomb(); return;
   }
   if (game.mode === 'color' && b.ci !== target) {
@@ -637,6 +652,13 @@ function drawBubble(b){
   if (b.wiggle > 0) x += Math.sin(b.wiggle * 60) * r * 0.12;
   ctx.save();
   if (b.kind === 'bomb') {
+    if (bombImg.complete && bombImg.naturalWidth) {
+      // 폭탄 그림: 공 부분(그림 안 중심 100,211 / 반지름 100)이 방울 크기에 딱 맞게
+      const k = r / 100, tilt = Math.sin(b.t * 6) * 0.06;
+      ctx.translate(x, y); ctx.rotate(tilt);
+      ctx.drawImage(bombImg, -100 * k, -211 * k, bombImg.naturalWidth * k, bombImg.naturalHeight * k);
+      ctx.restore(); return;
+    }
     const g = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
     g.addColorStop(0, '#6b7380'); g.addColorStop(1, '#16191e');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
@@ -683,6 +705,22 @@ function drawBubble(b){
 }
 
 /* 놀이공원 배경 그림 (화면을 꽉 채우게) */
+/* 폭탄 그림과 폭탄 터지는 그림 */
+const bombImg = new Image(); bombImg.src = `bomb.webp?v=${ART_VERSION}`;
+const boomImg = new Image(); boomImg.src = `boom.webp?v=${ART_VERSION}`;
+function drawBooms(){
+  for (const e of booms) {
+    const k = e.life / 0.7, grow = 1 - Math.pow(1 - Math.min(1, k * 1.6), 3);
+    const size = e.r * (1.6 + 2.2 * grow), alpha = k < 0.55 ? 1 : Math.max(0, 1 - (k - 0.55) / 0.45);
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (boomImg.complete && boomImg.naturalWidth) {
+      const w = size * 2, h = w * boomImg.naturalHeight / boomImg.naturalWidth;
+      ctx.translate(e.x, e.y); ctx.rotate(e.life * 0.4);
+      ctx.drawImage(boomImg, -w / 2, -h / 2, w, h);
+    } else { ctx.fillStyle = '#ff7b22'; ctx.beginPath(); ctx.arc(e.x, e.y, size, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+}
 const park = new Image();
 park.src = `park.webp?v=${ART_VERSION}`;
 function drawPark(){
@@ -711,6 +749,7 @@ function drawScene(dt){
   }
 
   for (const b of bubbles) drawBubble(b);
+  drawBooms();
 
   // 효과
   for (const g of rings) {
@@ -812,6 +851,8 @@ function update(dt, realDt){
   parts = parts.filter(p => p.life < p.max);
   for (const g of rings) { g.life += dt; g.r += dt * U * 0.35; }
   rings = rings.filter(g => g.life < 0.35);
+  for (const e of booms) e.life += dt;
+  booms = booms.filter(e => e.life < 0.7);
   for (const t of texts) t.life += dt;
   texts = texts.filter(t => t.life < 0.9);
   if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
