@@ -92,6 +92,9 @@ h1 span{color:var(--sun)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-family:var(--display);font-size:21px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+[data-group=level] .chip{min-width:52px}
+.group>span small{font-size:16px;color:var(--muted)}
+.lvl-note{margin:0;font-size:17px;color:var(--muted)}
 .later{margin:0;font-size:17px;color:#9a5b00;background:#fff4d6;border-radius:10px;padding:6px 10px}
 .status{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--muted);line-height:1.4}
 .dot{width:12px;height:12px;border-radius:50%;background:#c9c2b2;flex:none}
@@ -188,12 +191,15 @@ h1 span{color:var(--sun)}
         <button class="chip" type="button" data-value="120">2분</button>
       </div></div>
     <p class="later" id="laterNote" hidden>놀이와 시간은 다음 판부터 바뀌어요</p>
-    <div class="group"><span>방울 속도</span>
+    <div class="group"><span>방울 속도 <small>(1 느림 → 5 빠름)</small></span>
       <div class="chips" data-group="level">
-        <button class="chip" type="button" data-value="slow">느리게</button>
-        <button class="chip" type="button" data-value="normal">보통</button>
-        <button class="chip" type="button" data-value="fast">빠르게</button>
-      </div></div>
+        <button class="chip" type="button" data-value="1" aria-label="1단계">1</button>
+        <button class="chip" type="button" data-value="2" aria-label="2단계">2</button>
+        <button class="chip" type="button" data-value="3" aria-label="3단계">3</button>
+        <button class="chip" type="button" data-value="4" aria-label="4단계">4</button>
+        <button class="chip" type="button" data-value="5" aria-label="5단계">5</button>
+      </div>
+      <p class="lvl-note" id="lvlNote"></p></div>
     <div class="group"><span>소리와 음성 안내</span>
       <div class="chips" data-group="sound">
         <button class="chip" type="button" data-value="on">켜기</button>
@@ -226,7 +232,7 @@ const stageWrap = $('#stageWrap');
 const video = $('#cam');
 
 /* ---------- 설정 ---------- */
-const settings = { mode:'free', time:'60', level:'normal', sound:'on' };
+const settings = { mode:'free', time:'60', level:'2', sound:'on' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('bubblepop') || '{}')); } catch(e) {}
 delete settings.feet; delete settings.bg;   // 예전에 있던 설정(발, 배경)은 없앰
 function saveSettings(){ try { localStorage.setItem('bubblepop', JSON.stringify(settings)); } catch(e) {} }
@@ -252,19 +258,27 @@ document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e =
 }));
 syncMenu();
 
-/* 방울 속도 3단계
+/* 방울 속도 5단계 (1단계가 가장 느리고, 5단계가 가장 빠름)
    r: 방울 크기(화면 짧은 쪽 대비) · speed: 1초에 오르는 거리(화면 높이 대비)
    every: 새 방울이 나오는 간격(초) · max: 화면에 동시에 있는 최대 방울 수 · numCount: 숫자 순서 놀이의 한 판 숫자 개수 */
 const LEVELS = {
-  slow:   { r:0.085, speed:0.070, every:0.75, max:11, numCount:5 },  // 느리게: 바닥→천장 약 14초, 1분에 약 80개
-  normal: { r:0.070, speed:0.100, every:0.50, max:16, numCount:6 },  // 보통: 약 10초, 1분에 약 120개
-  fast:   { r:0.058, speed:0.145, every:0.32, max:22, numCount:8 },  // 빠르게: 약 7초, 1분에 약 190개
+  '1': { r:0.085, speed:0.070, every:0.75, max:11, numCount:5,  name:'아주 느리게', secs:14 },  // 1분에 약 80개
+  '2': { r:0.070, speed:0.100, every:0.50, max:16, numCount:6,  name:'보통',       secs:10 },  // 1분에 약 120개
+  '3': { r:0.058, speed:0.145, every:0.32, max:22, numCount:8,  name:'빠르게',     secs:7 },   // 1분에 약 190개
+  '4': { r:0.052, speed:0.200, every:0.25, max:26, numCount:9,  name:'아주 빠르게', secs:5 },   // 1분에 약 240개
+  '5': { r:0.047, speed:0.270, every:0.19, max:30, numCount:10, name:'번개처럼',   secs:3.7 }, // 1분에 약 320개
 };
-// 예전 5단계 설정이 저장된 컴퓨터는 가까운 단계로 바꿔 줌
+// 예전 3단계(느리게·보통·빠르게) 설정이 저장된 컴퓨터는 같은 빠르기의 단계로 바꿔 줌
 if (!LEVELS[settings.level]) {
-  settings.level = { '1':'slow', '2':'slow', '4':'fast', '5':'fast', easy:'slow', hard:'fast' }[settings.level] || 'normal';
+  settings.level = { slow:'1', normal:'2', fast:'3', easy:'1', hard:'3' }[settings.level] || '2';
   saveSettings(); syncMenu();
 }
+function syncLevelNote(){
+  const v = LEVELS[settings.level];
+  $('#lvlNote').textContent = `${v.name} · 방울이 바닥에서 위까지 약 ${v.secs}초`;
+}
+syncLevelNote();
+document.querySelector('[data-group=level]').addEventListener('click', () => syncLevelNote());
 /* 그림 파일을 바꾸면 이 숫자도 바꿔 주세요. 그래야 브라우저가 예전 그림을 쓰지 않고 새 그림을 받아요. */
 const ART_VERSION = '2026-12-16';
 /* 방울 그림 7가지 (bubbles/ 폴더). hex는 터질 때 튀는 물방울 색 */
