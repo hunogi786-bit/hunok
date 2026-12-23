@@ -12,3 +12,9 @@
 | 엔트리봇 불 피하기 | [`fire-dodge/`](fire-dodge/) | https://hunogi786-bit.github.io/hunok/fire-dodge/ |
 
 각 폴더의 `README.md`에 사용 방법과 수업 팁이 있습니다.
+
+## 생각 놀이 (카메라를 쓰지 않아요)
+
+| 놀이 | 폴더 | 주소 (GitHub Pages) |
+|---|---|---|
+| 두더지 지뢰찾기 | [`minesweeper/`](minesweeper/) | https://hunogi786-bit.github.io/hunok/minesweeper/ |
