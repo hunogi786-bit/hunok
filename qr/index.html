@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>놀이 QR 모음</title>
+<style>
+/* 인쇄용: A4 한 장에 QR 카드 두 개 */
+:root{ --ink:#1c2a3a; --muted:#5f6d7c; --bg:#f4f1ea; }
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+h1{font-size:28px;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 16px}
+button{font:inherit;font-size:20px;border:0;border-radius:14px;padding:10px 22px;background:#ff5a5f;color:#fff;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:900px;margin:0 auto}
+.cards a{display:block}
+.cards img{width:100%;height:auto;display:block;background:#fff;border-radius:18px}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;padding:0}
+  .bar{display:none}
+  .cards{grid-template-columns:1fr 1fr;gap:8mm;max-width:none}
+  .cards img{border-radius:0}
+}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div>
+      <h1>놀이 QR 모음</h1>
+      <p>휴대폰·태블릿 카메라로 QR을 찍으면 놀이가 열려요.</p>
+    </div>
+    <button type="button" onclick="print()">🖨 인쇄하기</button>
+  </div>
+  <div class="cards">
+    <a href="../bubble-pop/"><img src="bubble-pop.png" alt="비눗방울 팡팡 QR: hunogi786-bit.github.io/hunok/bubble-pop/"></a>
+    <a href="../fire-dodge/"><img src="fire-dodge.png" alt="엔트리봇 불 피하기 QR: hunogi786-bit.github.io/hunok/fire-dodge/"></a>
+  </div>
+</body>
+</html>
