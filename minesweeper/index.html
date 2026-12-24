@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>두더지 지뢰찾기</title>
-<meta name="claude:search" content="초등학생 1~6학년을 위한 한국어 지뢰찾기(마인스위퍼) 게임. 1-2학년(쉬움), 3-4학년(보통), 5-6학년(어려움) 가운데 난이도를 고르고 난이도마다 제한 시간 안에 6탄씩 깬다. 두더지가 힌트의 이유를 말로 설명하고, 모든 판은 찍지 않고 생각만으로 풀 수 있다. 하늘과 언덕, 잔디 칸과 흙 칸으로 된 그림책 같은 화면. Minesweeper logic puzzle for kids.">
+<meta name="claude:search" content="초등학생 1~6학년을 위한 한국어 지뢰찾기(마인스위퍼) 게임. 1-2학년(쉬움), 3-4학년(보통), 5-6학년(어려움) 가운데 난이도를 고르고 난이도마다 제한 시간 안에 6탄씩 깬다. 두더지가 힌트의 이유를 말로 설명하고, 모든 판은 찍지 않고 생각만으로 풀 수 있다. 집과 나무가 있는 풀밭 언덕에서 안경 쓴 두더지가 도와주는, 잔디 칸과 흙 칸으로 된 그림책 같은 화면. Minesweeper logic puzzle for kids.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---sky:light-dark(#8ed6f5,#12304a);--sky2:light-dark(#d9f3fb,#2a5a72);--far:light-dark(#a5d98a,#28594d);--mid:light-dark(#74bf55,#1f4a35);--sun:light-dark(#ffd84a,#f3ecc8);--cloud:light-dark(#fff,#35617c);
+--sky:light-dark(#c1f7bb,#173a35);--hill:light-dark(#7cc94e,#2c5f34);--hill2:light-dark(#62b13c,#24512c);--f1:light-dark(#bfdb58,#4c7430);--f2:light-dark(#55ba3b,#1d5426);--sun:light-dark(#f4f88a,#f3ecc8);--bush:light-dark(#057a10,#0a4a14);
 --ink:light-dark(#2b1c10,#fff6e6);--card:light-dark(#fffaf0,#33241a);--line:light-dark(#d9c3a0,#6a4c35);
 --soil:light-dark(#6b4226,#2a1a10);--g1:light-dark(#9ed64f,#5f9a3a);--g2:light-dark(#8fca42,#558d33);--d1:#efd9b0;--d2:#e6cc9c;
 --red:#d9341f;--wood:light-dark(#a8662f,#6d4020);--wood2:light-dark(#7d471c,#4a2a14)}
@@ -19,9 +19,12 @@ button{font-size:18px;color:inherit;cursor:pointer;border:0;touch-action:manipul
 button:focus-visible{outline:4px solid #1746c9;outline-offset:1px;z-index:2}
 svg{display:block}.ic{width:1.35em;height:1.35em;flex:none}
 #play{position:relative;isolation:isolate;padding:18px max(16px,4vw) 48px}
-#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#scene{position:absolute;inset:0;z-index:-1;overflow:hidden;--h:112px;background:linear-gradient(var(--f1) var(--h),var(--f2))}
+#scene svg{position:absolute}#land{left:0;top:0;width:100%;height:var(--h)}
+#house{height:78px;width:104px;top:20px;left:max(8px,calc(50% - 575px))}#tree{height:84px;width:92px;top:14px;right:max(150px,calc(50% - 390px))}
+#scene::after{content:"";position:absolute;inset:auto 0 0;height:20px;background:radial-gradient(circle at 50% 100%,var(--bush) 19px,transparent 20px) 50% 0/36px 20px repeat-x}
 .in{max-width:1120px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top{min-height:72px;padding-left:92px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 #sound{background:var(--card);border-radius:22px;height:44px;padding:0 16px;font-size:16px;flex:none}
 #grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 8px}
@@ -35,7 +38,7 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 #stages [aria-pressed=true] .stars svg:not(.on){fill:#d9b32c}#stages [aria-pressed=true] .on{fill:#b45100}
 .game{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
 .guide{display:grid;gap:12px}
-.mole{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center}
+.mole{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center}
 #bubble{background:var(--card);border-radius:18px;padding:12px 14px;position:relative;min-height:76px;display:flex;align-items:center;font-size:17px;line-height:1.42}
 #bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:var(--card)}
 .stats{display:flex;flex-wrap:wrap;gap:4px 16px;background:var(--card);border-radius:18px;padding:9px 14px}
@@ -66,7 +69,7 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 .end{position:absolute;inset:10px;border-radius:8px;background:rgb(43 28 16/.8);display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;text-align:center;padding:8px}
 .end[hidden]{display:none}.end h2{font-size:32px;line-height:1.1}.end .stars svg{width:50px;height:50px;fill:#8a7460}.end .stars .on{fill:#ffd84a}
 .end button{background:#ffd84a;color:#2b1c10;padding:4px 22px}
-#how{color:#fff6e6;padding:34px max(16px,4vw) 48px}
+#how{border-top:14px solid var(--bush);color:#fff6e6;padding:34px max(16px,4vw) 48px}
 #how h2{font-size:32px;line-height:1.15}
 #cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:20px 0 28px}
 #cards h3{font-size:21px;line-height:1.25;margin:12px 0 4px}#cards p{font-weight:400}
@@ -79,7 +82,7 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 #moleS{animation:hop .5s 3 paused}.happy #moleS{animation-play-state:running}
 @keyframes hop{50%{transform:translateY(-12px)}}
 @media(max-width:900px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:660px){#play{padding-inline:10px}.game{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:10px}.guide{display:contents}#wrap{order:3}.tools{order:4;margin-top:8px}.pace{order:5}.mole{grid-template-columns:64px minmax(0,1fr)}.mole>svg{width:64px;height:64px}#frame{padding:6px}.end{inset:6px}#bubble{font-size:16px}#grades button{font-size:17px;line-height:1.2}#grades small{display:block}#stages button{font-size:16px;line-height:1.2}#stages .stars svg{width:14px;height:14px}}
+@media(max-width:660px){#play{padding:10px 10px 40px}#scene{--h:92px}#house{height:48px;width:64px;top:32px;left:4px}#tree{height:50px;width:55px;top:42px;right:116px}.top{min-height:70px;padding-left:58px;align-items:flex-start}h1{font-size:clamp(22px,7.4vw,34px)}#sound{padding:0 12px;font-size:15px}#grades{margin-top:12px}.game{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:10px}.guide{display:contents}#wrap{order:3}.tools{order:4;margin-top:8px}.pace{order:5}.mole{grid-template-columns:72px minmax(0,1fr)}.mole>svg{width:72px;height:81px}#frame{padding:6px}.end{inset:6px}#bubble{font-size:16px}#grades button{font-size:17px;line-height:1.2}#grades small{display:block}#stages button{font-size:16px;line-height:1.2}#stages .stars svg{width:14px;height:14px}}
 @media(max-width:480px){#cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#moleS{animation:none}}
 </style></head><body>
@@ -94,14 +97,19 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 <symbol id="clock" viewBox="0 0 40 40"><circle cx="20" cy="21" r="15" fill="#fff" stroke="#1746c9" stroke-width="4"/><path d="M20 12v9l6 4" fill="none" stroke="#2b1c10" stroke-width="3" stroke-linecap="round"/></symbol>
 </svg>
 <section id="play">
-<svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs><path fill="url(#sk)" d="M0 0h1200v800H0z"/><circle cx="930" cy="150" r="62" fill="var(--sun)"/><g fill="var(--cloud)"><path d="M150 270a34 34 0 0 1 40-46 52 52 0 0 1 96-4 38 38 0 0 1 54 50z"/><path d="M760 330a28 28 0 0 1 36-36 44 44 0 0 1 80 0 30 30 0 0 1 40 36z"/></g><path fill="var(--far)" d="M0 520q180-150 420-40t420-50 360 60v310H0z"/><path fill="var(--mid)" d="M0 640q260-120 560-20t640-60v240H0z"/><path fill="var(--soil)" d="M0 772q90-18 180 0t200-4 210 6 220-8 200 6 190-4v40H0z"/></svg>
+<div id="scene" aria-hidden="true">
+<svg id="land" viewBox="0 0 1200 112" preserveAspectRatio="none"><path fill="var(--sky)" d="M0 0h1200v112H0z"/><path fill="var(--hill)" d="M190 112Q240 34 350 34t190 78z"/><path fill="var(--hill2)" d="M350 112q40-60 120-60t130 60z"/><path fill="var(--hill)" d="M730 112q40-66 130-66t140 66z"/><path fill="var(--hill2)" d="M860 112q30-46 80-46t70 46z"/><path fill="var(--f1)" d="M0 100Q600 56 1200 100v12H0z"/></svg>
+<svg id="house" viewBox="0 0 104 78"><path d="M2 60h22v14H2z" fill="#a8763a"/><path d="M2 60h22v5H2z" fill="#7d5426"/><path d="M30 76V38q0-24 34-24t36 26v36z" fill="#f5b335"/><path d="M82 20q18 6 18 24v32H86z" fill="#dc8a1c"/><path d="M26 36Q32 4 64 4t40 34q-16-12-40-12T26 36z" fill="#ef6a4a"/><path d="M80 7q21 8 24 31-9-7-18-9z" fill="#cf4a2e"/><path d="M66 76V52a11 12 0 0 1 22 0v24z" fill="#c93a14"/><path d="M71 76V53a6 7 0 0 1 12 0v23z" fill="#e85a24"/><circle cx="73" cy="63" r="1.800" fill="#ffe27a"/><rect x="37" y="42" width="21" height="17" rx="4" fill="#fff3c4"/><path d="M40 45h15v11H40z" fill="#9cc7b4"/><path d="M47.500 44v13M39 50.500h17" stroke="#fff3c4" stroke-width="2.500"/><path d="M28 76q2-10 11-8 8-6 13 1 8-1 8 7z" fill="#f4e04e"/></svg>
+<svg id="tree" viewBox="0 0 92 84"><circle cx="12" cy="18" r="11" fill="var(--sun)"/><circle cx="54" cy="32" r="25" fill="#e6cf6a"/><path d="M66 10a25 25 0 0 1-22 45 25 25 0 0 0 22-45z" fill="#d3b24a"/><path d="M54 82V24M54 46l-11-12M54 40l10-11M54 54q14-2 24-13" stroke="#c07a3a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="38" rx="9" ry="6" fill="#e6cf6a"/></svg></div>
 <div class="in">
 <div class="top"><h1>두더지 지뢰찾기</h1><button id="sound" aria-pressed="true">소리 켜짐</button></div>
 <div id="grades" role="group" aria-label="난이도 고르기"></div>
 <div id="stages" role="group" aria-label="탄 고르기"></div>
 <div class="game">
 <div class="guide">
-<div class="mole"><svg id="moleS" viewBox="0 0 100 100" width="92" height="92" aria-hidden="true"><ellipse cx="50" cy="92" rx="46" ry="8" fill="#6b4226"/><path d="M18 92V52a32 34 0 0 1 64 0v40z" fill="#7a5a48"/><path d="M66 24a32 34 0 0 1 16 28v40H68c6-24 6-48-2-68z" fill="#5f4436"/><path d="M17 42a33 30 0 0 1 66 0z" fill="#ffc21a"/><path d="M62 15a33 30 0 0 1 21 27H70q0-16-8-27z" fill="#e09a00"/><path d="M12 40h76v6H12z" fill="#e09a00"/><circle cx="50" cy="27" r="8" fill="#fff"/><circle cx="35" cy="55" r="4.500" fill="#1c120b"/><circle cx="65" cy="55" r="4.500" fill="#1c120b"/><circle cx="36.500" cy="53.500" r="1.500" fill="#fff"/><circle cx="66.500" cy="53.500" r="1.500" fill="#fff"/><ellipse cx="50" cy="66" rx="16" ry="11" fill="#e8c4a8"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="#f0708a"/><path d="M43 70q7 6 14 0" stroke="#5f4436" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M8 88q0-14 11-14t11 14zM70 88q0-14 11-14t11 14z" fill="#f0a890"/></svg>
+<div class="mole"><svg viewBox="22 10 130 146" width="112" height="126" aria-hidden="true"><defs><linearGradient id="lens"><stop stop-color="#7fdcf8"/><stop offset=".6" stop-color="#e2f8ff"/><stop offset="1" stop-color="#a9e8fb"/></linearGradient><pattern id="fur" width="9" height="11.500" patternUnits="userSpaceOnUse"><path d="m1.500 2 5.500 5" stroke="#8d4a18" stroke-width="1.600" stroke-linecap="round"/></pattern></defs>
+<g id="moleS"><path d="M113 126v11M118 127v10M123 125v10" stroke="#9a9a9a" stroke-width="2.200" stroke-linecap="round"/><path d="m106 84 10 38" stroke="#8b4513" stroke-width="16" stroke-linecap="round"/><path d="M31 160V53a39.500 39 0 0 1 79 0v107z" fill="#7b3403"/><path d="M34 69h73v90H34z" fill="url(#fur)"/><path d="m108 48 16 2v9l-16 2z" fill="#7b3403"/><path d="m124 50 19 2.500q3 2 0 4L124 59z" fill="#f5789a"/><path d="M55 126v11M60 127v10M65 125v10" stroke="#9a9a9a" stroke-width="2.200" stroke-linecap="round"/><path d="m47 81 11 40" stroke="#8b4513" stroke-width="18" stroke-linecap="round"/><path d="M94 47h6" stroke="#f0d800" stroke-width="2.600"/><rect x="80" y="40.500" width="15.500" height="13" rx="6.500" fill="url(#lens)"/><rect x="98" y="40.500" width="15.500" height="13" rx="6.500" fill="url(#lens)"/></g>
+<path d="M22.500 156v-14a9.200 9.200 0 0 1 18.500-1 9.200 9.200 0 0 1 18.500 0 9.200 9.200 0 0 1 18.500 0 9.200 9.200 0 0 1 18.500 0 9.200 9.200 0 0 1 18.500 0 9.200 9.200 0 0 1 18.500 0 9.200 9.200 0 0 1 18.500 1v14z" fill="#057a10"/></svg>
 <p id="bubble" aria-live="polite">아무 칸이나 눌러 보세요.</p></div>
 <div class="stats"><span class="stat"><svg class="ic" aria-hidden="true"><use href="#mine"/></svg><span id="left" aria-label="남은 지뢰"></span></span><span class="stat"><svg class="ic" aria-hidden="true"><use href="#clock"/></svg><span class="sr" id="timeN">남은 시간</span><span id="time">0초</span></span><span class="stat" id="lives" role="img"></span></div>
 <div class="tools"><button id="dig" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#shovel"/></svg>파기</button><button id="mark" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#flag"/></svg>깃발</button><button id="hint"><svg class="ic" aria-hidden="true"><use href="#bulb"/></svg>도와줘</button><button id="new"><svg class="ic" aria-hidden="true"><use href="#again"/></svg>새 판</button></div>
@@ -174,7 +182,7 @@ function menu(){
  $('pace').innerHTML=PACE.map(([n,x],i)=>`<button data-p="${i}" aria-pressed="${i===save.pace}">${n}<small>${x?fmt(Math.round(TIME[S.g][S.s]*x)):'천천히'}</small></button>`).join('');
  $('grades').innerHTML=G.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===S.g}">${x.name} <small>${x.lv}</small></button>`).join('');
  $('stages').innerHTML=G[S.g].st.map((_,i)=>{const lock=i>0&&!save.stars[S.g+'-'+(i-1)]&&!save.stars[S.g+'-'+i],k=save.stars[S.g+'-'+i]||0;return `<button data-s="${i}" aria-pressed="${i===S.s}" ${lock?'disabled':''} aria-label="${i+1}탄, ${lock?'잠김':'별 '+k+'개'}">${i+1}탄 ${lock?'<small>잠김</small>':`<span class="stars">${stars(k)}</span>`}</button>`}).join('')}
-function size(){if(!S)return;const w=$('wrap').clientWidth-(innerWidth<=660?12:20),h=Math.max(innerHeight-230,340);$('board').style.setProperty('--c',Math.floor(Math.min(w/S.n,h/S.n,76))+'px')}
+function size(){if(!S)return;const w=$('wrap').clientWidth-(innerWidth<=660?12:20),h=Math.max(innerHeight-245,340);$('board').style.setProperty('--c',Math.floor(Math.min(w/S.n,h/S.n,76))+'px')}
 function build(){
  $('board').style.gridTemplateColumns=`repeat(${S.n},var(--c))`;
  $('board').innerHTML=S.open.map((_,i)=>`<button data-i="${i}" tabindex="${i?-1:0}"></button>`).join('');cur=0;$('end').hidden=true;clearTimeout(endT);document.body.classList.remove('happy');size();paint()}
