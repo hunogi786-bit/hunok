@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>두더지 지뢰찾기</title>
-<meta name="claude:search" content="초등학생 1~6학년을 위한 한국어 지뢰찾기(마인스위퍼) 게임. 1-2학년(쉬움), 3-4학년(보통), 5-6학년(어려움) 가운데 난이도를 고르고 난이도마다 6탄씩 깬다. 두더지가 힌트의 이유를 말로 설명하고, 모든 판은 찍지 않고 생각만으로 풀 수 있다. 하늘과 언덕, 잔디 칸과 흙 칸으로 된 그림책 같은 화면. Minesweeper logic puzzle for kids.">
+<meta name="claude:search" content="초등학생 1~6학년을 위한 한국어 지뢰찾기(마인스위퍼) 게임. 1-2학년(쉬움), 3-4학년(보통), 5-6학년(어려움) 가운데 난이도를 고르고 난이도마다 제한 시간 안에 6탄씩 깬다. 두더지가 힌트의 이유를 말로 설명하고, 모든 판은 찍지 않고 생각만으로 풀 수 있다. 하늘과 언덕, 잔디 칸과 흙 칸으로 된 그림책 같은 화면. Minesweeper logic puzzle for kids.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +45,10 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 .tools button,.end button{min-height:52px;border-radius:16px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;box-shadow:0 4px 0 rgb(0 0 0/.22)}
 .tools button:active,.end button:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(0 0 0/.22)}
 .tools [aria-pressed=true]{background:#ffd84a;color:#2b1c10}
+#pace{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#pace button{border-radius:12px;background:none;min-height:50px;padding:4px 0;font-size:16px;line-height:1.2}#pace small{display:block;font-size:13px}#pace [aria-pressed=true]{background:#ffd84a;color:#2b1c10}
+.pace{background:var(--card);border-radius:18px;padding:8px}.pace h2{font-size:17px;padding:0 6px 4px}
+.low{background:var(--red);color:#fff;border-radius:12px;padding:0 8px;margin:0 -8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #wrap{display:flex;justify-content:center}
 #frame{position:relative;background:var(--wood);padding:10px;border-radius:18px;box-shadow:inset 0 3px 0 rgb(255 255 255/.28),inset 0 -5px 0 var(--wood2),0 10px 0 rgb(0 0 0/.18)}
 #board{display:grid;border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -75,7 +79,7 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 #moleS{animation:hop .5s 3 paused}.happy #moleS{animation-play-state:running}
 @keyframes hop{50%{transform:translateY(-12px)}}
 @media(max-width:900px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:660px){#play{padding-inline:10px}.game{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:10px}.guide{display:contents}#wrap{order:3}.tools{order:4;margin-top:8px}.mole{grid-template-columns:64px minmax(0,1fr)}.mole>svg{width:64px;height:64px}#frame{padding:6px}.end{inset:6px}#bubble{font-size:16px}#grades button{font-size:17px;line-height:1.2}#grades small{display:block}#stages button{font-size:16px;line-height:1.2}#stages .stars svg{width:14px;height:14px}}
+@media(max-width:660px){#play{padding-inline:10px}.game{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:10px}.guide{display:contents}#wrap{order:3}.tools{order:4;margin-top:8px}.pace{order:5}.mole{grid-template-columns:64px minmax(0,1fr)}.mole>svg{width:64px;height:64px}#frame{padding:6px}.end{inset:6px}#bubble{font-size:16px}#grades button{font-size:17px;line-height:1.2}#grades small{display:block}#stages button{font-size:16px;line-height:1.2}#stages .stars svg{width:14px;height:14px}}
 @media(max-width:480px){#cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#moleS{animation:none}}
 </style></head><body>
@@ -99,13 +103,14 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
 <div class="guide">
 <div class="mole"><svg id="moleS" viewBox="0 0 100 100" width="92" height="92" aria-hidden="true"><ellipse cx="50" cy="92" rx="46" ry="8" fill="#6b4226"/><path d="M18 92V52a32 34 0 0 1 64 0v40z" fill="#7a5a48"/><path d="M66 24a32 34 0 0 1 16 28v40H68c6-24 6-48-2-68z" fill="#5f4436"/><path d="M17 42a33 30 0 0 1 66 0z" fill="#ffc21a"/><path d="M62 15a33 30 0 0 1 21 27H70q0-16-8-27z" fill="#e09a00"/><path d="M12 40h76v6H12z" fill="#e09a00"/><circle cx="50" cy="27" r="8" fill="#fff"/><circle cx="35" cy="55" r="4.500" fill="#1c120b"/><circle cx="65" cy="55" r="4.500" fill="#1c120b"/><circle cx="36.500" cy="53.500" r="1.500" fill="#fff"/><circle cx="66.500" cy="53.500" r="1.500" fill="#fff"/><ellipse cx="50" cy="66" rx="16" ry="11" fill="#e8c4a8"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="#f0708a"/><path d="M43 70q7 6 14 0" stroke="#5f4436" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M8 88q0-14 11-14t11 14zM70 88q0-14 11-14t11 14z" fill="#f0a890"/></svg>
 <p id="bubble" aria-live="polite">아무 칸이나 눌러 보세요.</p></div>
-<div class="stats"><span class="stat"><svg class="ic" aria-hidden="true"><use href="#mine"/></svg><span id="left" aria-label="남은 지뢰"></span></span><span class="stat"><svg class="ic" aria-hidden="true"><use href="#clock"/></svg><span id="time">0초</span></span><span class="stat" id="lives" role="img"></span></div>
+<div class="stats"><span class="stat"><svg class="ic" aria-hidden="true"><use href="#mine"/></svg><span id="left" aria-label="남은 지뢰"></span></span><span class="stat"><svg class="ic" aria-hidden="true"><use href="#clock"/></svg><span class="sr" id="timeN">남은 시간</span><span id="time">0초</span></span><span class="stat" id="lives" role="img"></span></div>
 <div class="tools"><button id="dig" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#shovel"/></svg>파기</button><button id="mark" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#flag"/></svg>깃발</button><button id="hint"><svg class="ic" aria-hidden="true"><use href="#bulb"/></svg>도와줘</button><button id="new"><svg class="ic" aria-hidden="true"><use href="#again"/></svg>새 판</button></div>
+<div class="pace"><h2 id="paceT">시간 정하기</h2><div id="pace" role="group" aria-labelledby="paceT"></div></div>
 </div>
 <div id="wrap"><div id="frame"><div id="board" role="group" aria-label="지뢰찾기 판"></div><div class="end" id="end" hidden><span class="stars" id="endStars"></span><h2 id="endT"></h2><p id="endP"></p><button id="next"></button></div></div></div>
 </div></div></section>
 <section id="how"><div class="in"><h2>숫자가 알려 주는 비밀</h2><div id="cards"></div>
-<div class="foot"><p>컴퓨터에서는 왼쪽 클릭으로 파고 오른쪽 클릭으로 깃발을 세워요. 태블릿에서는 칸을 꾹 누르면 깃발이 서요. 3-4학년부터는 깃발을 다 세운 숫자를 누르면 둘레 칸이 한꺼번에 열려요. 별 3개는 하트를 잃지 않고 도움도 받지 않았을 때 받아요.</p><button id="reset">별 기록 지우기</button></div></div></section>
+<div class="foot"><p>컴퓨터에서는 왼쪽 클릭으로 파고 오른쪽 클릭으로 깃발을 세워요. 태블릿에서는 칸을 꾹 누르면 깃발이 서요. 3-4학년부터는 깃발을 다 세운 숫자를 누르면 둘레 칸이 한꺼번에 열려요. 정한 시간 안에 못 깨면 새 판으로 다시 해요. 별 3개는 하트를 잃지 않고 도움도 받지 않았을 때 받아요.</p><button id="reset">별 기록 지우기</button></div></div></section>
 <script>
 {
 const $=i=>document.getElementById(i), ic=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
@@ -114,6 +119,9 @@ const G=[
  {name:'1-2학년',lv:'쉬움',life:3,st:[[5,3,1,0],[5,4,1,0],[6,5,1,0],[6,6,1,0],[7,7,1,0],[7,8,1,0]]},
  {name:'3-4학년',lv:'보통',life:3,st:[[8,9,2,0],[8,10,2,0],[8,11,2,0],[9,12,2,1],[9,13,2,1],[9,14,2,1]]},
  {name:'5-6학년',lv:'어려움',life:2,st:[[10,16,2,2],[10,17,2,2],[10,18,2,2],[11,21,2,3],[11,23,2,3],[11,25,2,3]]}];
+// 탄마다 제한 시간(초, '보통' 기준)과 시간 설정
+const TIME=[[60,60,90,90,120,120],[180,180,180,240,240,240],[300,300,300,420,420,420]];
+const PACE=[['없음',0],['넉넉히',1.5],['보통',1],['빠르게',.7]];
 const LG=G.length-1,LS=5;
 /* --- 규칙과 추리 --- */
 const nbCache={};
@@ -147,19 +155,23 @@ function make(n,m,first,rule,need){
   if(Date.now()-t0>4000)break}
  return best}
 /* --- 저장 --- */
-let save={stars:{},best:{},snd:true};try{save={...save,...JSON.parse(localStorage.getItem('mole-mines')||'{}')}}catch{}
+let save={stars:{},best:{},snd:true,pace:2};try{save={...save,...JSON.parse(localStorage.getItem('mole-mines')||'{}')}}catch{}
 // 예전(6개 학년 × 3단계) 기록을 3개 난이도 × 6탄으로 옮긴다
 const conv=(g,s)=>[g/2|0,g%2*3+s];
 if(save.v!==2){for(const k of ['stars','best'])save[k]=Object.fromEntries(Object.entries(save[k]).map(([q,v])=>[conv(...q.split('-').map(Number)).join('-'),v]));if(save.last)save.last=conv(...save.last);save.v=2}
 const keep=()=>{try{localStorage.setItem('mole-mines',JSON.stringify(save))}catch{}};
 /* --- 상태 --- */
 let S,mode='dig',tip=null,near=-1,cur=0,endT;
-const fresh=(g,s)=>{const [n,m]=G[g].st[s];return{g,s,n,m,mine:null,num:null,open:Array(n*n).fill(0),flag:Array(n*n).fill(0),hit:Array(n*n).fill(0),lives:G[g].life,t:0,hints:0,over:''}};
+const limit=(g,s)=>Math.round(TIME[g][s]*(PACE[save.pace]??PACE[2])[1]);
+const fresh=(g,s)=>{const [n,m]=G[g].st[s];return{g,s,n,m,mine:null,num:null,open:Array(n*n).fill(0),flag:Array(n*n).fill(0),hit:Array(n*n).fill(0),lives:G[g].life,t:0,lim:limit(g,s),hints:0,over:''}};
 const say=t=>{$('bubble').textContent=t};
 let ac;function beep(...f){if(!save.snd)return;try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume?.().catch(()=>{});f.forEach((h,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;v.gain.setValueAtTime(.14,t);v.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.17)})}catch{}}
 const stars=k=>[0,1,2].map(i=>ic('star',i<k?'on':'')).join('');
-const fmt=t=>t<60?t+'초':`${t/60|0}분 ${t%60}초`;
+const fmt=t=>t<60?t+'초':`${t/60|0}분`+(t%60?` ${t%60}초`:"");
+const left=()=>S.lim-S.t;
+function clock(){const low=!!S.lim&&left()<=10&&S.over!=='win';$('time').textContent=fmt(S.lim?Math.max(0,left()):S.t);$('time').parentNode.classList.toggle('low',low);$('timeN').textContent=S.lim?'남은 시간':'걸린 시간'}
 function menu(){
+ $('pace').innerHTML=PACE.map(([n,x],i)=>`<button data-p="${i}" aria-pressed="${i===save.pace}">${n}<small>${x?fmt(Math.round(TIME[S.g][S.s]*x)):'천천히'}</small></button>`).join('');
  $('grades').innerHTML=G.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===S.g}">${x.name} <small>${x.lv}</small></button>`).join('');
  $('stages').innerHTML=G[S.g].st.map((_,i)=>{const lock=i>0&&!save.stars[S.g+'-'+(i-1)]&&!save.stars[S.g+'-'+i],k=save.stars[S.g+'-'+i]||0;return `<button data-s="${i}" aria-pressed="${i===S.s}" ${lock?'disabled':''} aria-label="${i+1}탄, ${lock?'잠김':'별 '+k+'개'}">${i+1}탄 ${lock?'<small>잠김</small>':`<span class="stars">${stars(k)}</span>`}</button>`}).join('')}
 function size(){if(!S)return;const w=$('wrap').clientWidth-(innerWidth<=660?12:20),h=Math.max(innerHeight-230,340);$('board').style.setProperty('--c',Math.floor(Math.min(w/S.n,h/S.n,76))+'px')}
@@ -175,11 +187,11 @@ function paint(){
   else if(near>=0&&nb[near].includes(i)&&!o)c+='near';
   b.className=c;b.innerHTML=x||show?ic('mine'):S.flag[i]?ic('flag'):o&&S.num[i]?S.num[i]:'';
   b.setAttribute('aria-label',`${(i/S.n|0)+1}줄 ${i%S.n+1}칸, ${x||show?'지뢰':S.flag[i]?'깃발':o?(S.num[i]||'빈칸'):'안 열림'}`)});
- const f=S.flag.reduce((a,b)=>a+b)+S.hit.reduce((a,b)=>a+b);$('left').textContent=S.m-f+'개';$('time').textContent=fmt(S.t);
+ const f=S.flag.reduce((a,b)=>a+b)+S.hit.reduce((a,b)=>a+b);$('left').textContent=S.m-f+'개';clock();
  $('lives').innerHTML=Array.from({length:G[S.g].life},(_,i)=>ic('heart','ic '+(i<S.lives?'':'off'))).join('');$('lives').setAttribute('aria-label','하트 '+S.lives+'개');
  $('dig').setAttribute('aria-pressed',mode==='dig');$('mark').setAttribute('aria-pressed',mode==='flag');
  $('sound').textContent=save.snd?'소리 켜짐':'소리 꺼짐';$('sound').setAttribute('aria-pressed',save.snd)}
-function start(g,s){S=fresh(g,s);tip=null;near=-1;mode='dig';save.last=[g,s];keep();menu();build();say(`지뢰 ${S.m}개가 숨어 있어요. 아무 칸이나 파 보세요. 첫 칸은 안전해요!`)}
+function start(g,s){S=fresh(g,s);tip=null;near=-1;mode='dig';save.last=[g,s];keep();menu();build();say(`지뢰 ${S.m}개가 숨어 있어요. 아무 칸이나 파 보세요. 첫 칸은 안전해요!${S.lim?` 제한 시간은 ${fmt(S.lim)}!`:''}`)}
 function dig(i){
  if(S.over||S.flag[i]||S.hit[i]||S.open[i])return;
  if(!S.mine){S.mine=make(S.n,S.m,i,...G[S.g].st[S.s].slice(2));if(!S.mine){say('판을 만들지 못했어요. 다른 칸을 눌러 보세요.');return}S.num=numbers(S.n,S.mine);say('숫자는 둘레 8칸에 숨은 지뢰의 수예요. 숫자를 눌러 보세요.')}
@@ -210,10 +222,11 @@ function help(){
 function finish(r){
  S.over=r;const key=S.g+'-'+S.s,k=Math.max(1,3-(S.lives<G[S.g].life)-(S.hints>0));let rec=false;
  if(r==='win'){S.flag=S.mine.map((m,i)=>m&&!S.hit[i]?1:0);rec=!!save.best[key]&&S.t<save.best[key];if(!save.best[key]||rec)save.best[key]=S.t;save.stars[key]=Math.max(save.stars[key]||0,k);keep();menu();beep(523,659,784,1047);document.body.classList.add('happy');say('우아, 지뢰를 모두 피했어요!')}
+ else if(S.why==='time'){beep(300,220);say('시간이 끝났어요! 지뢰가 어디 있었는지 보고 다시 해 봐요.')}
  else say('괜찮아요! 지뢰가 어디 있었는지 보고 다시 해 봐요.');
  result(k,rec);endT=setTimeout(()=>{$('end').hidden=false;$('next').focus({preventScroll:true})},r==='win'?700:1800)}
 function result(k,rec){const w=S.over==='win',last=S.g===LG&&S.s===LS;
- $('endStars').innerHTML=w?stars(k):'';$('endT').textContent=w?(last?'지뢰찾기 박사!':'성공!'):'다시 도전!';
+ $('endStars').innerHTML=w?stars(k):'';$('endT').textContent=w?(last?'지뢰찾기 박사!':'성공!'):S.why==='time'?'시간 끝!':'다시 도전!';
  $('endP').textContent=w?fmt(S.t)+(rec?' · 새 기록!':` · 최고 ${fmt(save.best[S.g+'-'+S.s]??S.t)}`):'새 판이 나와요';
  $('next').textContent=!w?'다시 하기':last?'한 번 더':S.s<LS?`${S.s+2}탄으로`:`${G[S.g+1].name}으로`}
 /* --- 조작 --- */
@@ -230,9 +243,12 @@ B.onkeydown=e=>{const r=cur/S.n|0,c=cur%S.n,k=e.key;let t=k==='ArrowUp'&&r?cur-S
 $('dig').onclick=()=>{mode='dig';paint()};$('mark').onclick=()=>{mode='flag';say('이제 칸을 누르면 깃발이 서요.');paint()};
 $('hint').onclick=help;$('new').onclick=()=>start(S.g,S.s);
 $('next').onclick=()=>S.over!=='win'||(S.g===LG&&S.s===LS)?start(S.g,S.s):S.s<LS?start(S.g,S.s+1):start(S.g+1,0);
+$('pace').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.pace=+b.dataset.p;keep();if(!S.mine){S.lim=limit(S.g,S.s);say(S.lim?`제한 시간은 ${fmt(S.lim)}! 첫 칸을 파면 시작해요.`:'시간 제한이 없어요. 천천히 해요.')}else say('시간은 새 판부터 바뀌어요.');menu();paint();$('pace').children[save.pace].focus({preventScroll:true})};
 $('sound').onclick=()=>{save.snd=!save.snd;keep();paint();beep(660)};
 let sure=0;$('reset').onclick=e=>{if(!sure){sure=setTimeout(()=>{sure=0;e.target.textContent='별 기록 지우기'},4000);$('reset').textContent='정말 지울까요? 한 번 더 누르기';return}clearTimeout(sure);sure=0;save.stars={};save.best={};keep();start(S.g,0);$('reset').textContent='기록을 지웠어요'};
-setInterval(()=>{if(S?.mine&&!S.over&&!document.hidden){S.t++;$('time').textContent=fmt(S.t)}},1000);
+setInterval(()=>{if(!S?.mine||S.over||document.hidden)return;S.t++;clock();if(!S.lim)return;
+ if(left()<=0){S.why='time';tip=null;near=-1;finish('lose');paint()}else if(left()===30&&S.lim>60)say('30초 남았어요. 침착하게 해 봐요!');else if(left()===10)say('10초 남았어요!');
+ if(left()>0&&left()<=5)beep(880)},1000);
 /* --- 설명 그림: .=안 연 칸 _=빈칸 f=깃발 m=지뢰 s=안전 --- */
 $('cards').innerHTML=[
  ['m...2...m','숫자는 둘레의 지뢰 수','숫자 2는 둘레 8칸 가운데 지뢰가 2개 있다는 뜻이에요.'],
