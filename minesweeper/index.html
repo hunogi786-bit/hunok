@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>두더지 지뢰찾기</title>
+<meta name="claude:search" content="초등학생 1~6학년을 위한 한국어 지뢰찾기(마인스위퍼) 게임. 1-2학년(쉬움), 3-4학년(보통), 5-6학년(어려움) 가운데 난이도를 고르고 난이도마다 6탄씩 깬다. 두더지가 힌트의 이유를 말로 설명하고, 모든 판은 찍지 않고 생각만으로 풀 수 있다. 하늘과 언덕, 잔디 칸과 흙 칸으로 된 그림책 같은 화면. Minesweeper logic puzzle for kids.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#8ed6f5,#12304a);--sky2:light-dark(#d9f3fb,#2a5a72);--far:light-dark(#a5d98a,#28594d);--mid:light-dark(#74bf55,#1f4a35);--sun:light-dark(#ffd84a,#f3ecc8);--cloud:light-dark(#fff,#35617c);
+--ink:light-dark(#2b1c10,#fff6e6);--card:light-dark(#fffaf0,#33241a);--line:light-dark(#d9c3a0,#6a4c35);
+--soil:light-dark(#6b4226,#2a1a10);--g1:light-dark(#9ed64f,#5f9a3a);--g2:light-dark(#8fca42,#558d33);--d1:#efd9b0;--d2:#e6cc9c;
+--red:#d9341f;--wood:light-dark(#a8662f,#6d4020);--wood2:light-dark(#7d471c,#4a2a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soil);color:var(--ink);font:500 16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3,button,.stat,.num{font-family:Jua,"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:400}
+h1,h2,h3,p{margin:0}
+button{font-size:18px;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #1746c9;outline-offset:1px;z-index:2}
+svg{display:block}.ic{width:1.35em;height:1.35em;flex:none}
+#play{position:relative;isolation:isolate;padding:18px max(16px,4vw) 48px}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.in{max-width:1120px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
+#sound{background:var(--card);border-radius:22px;height:44px;padding:0 16px;font-size:16px;flex:none}
+#grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 8px}
+#grades button,#stages button{background:var(--card);min-height:46px;border-radius:14px;padding:4px 2px}
+#grades [aria-pressed=true]{background:var(--red);color:#fff}
+#stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#stages button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:8px}
+#stages [aria-pressed=true]{background:#ffd84a;color:#2b1c10}
+#stages :disabled{opacity:.72;cursor:not-allowed}
+.stars{display:inline-flex}.stars svg{width:18px;height:18px;fill:light-dark(#d8c9ae,#6d5a48)}.stars .on{fill:#e98a00}
+#stages [aria-pressed=true] .stars svg:not(.on){fill:#d9b32c}#stages [aria-pressed=true] .on{fill:#b45100}
+.game{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+.guide{display:grid;gap:12px}
+.mole{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center}
+#bubble{background:var(--card);border-radius:18px;padding:12px 14px;position:relative;min-height:76px;display:flex;align-items:center;font-size:17px;line-height:1.42}
+#bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:var(--card)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;background:var(--card);border-radius:18px;padding:9px 14px}
+.stat{display:flex;align-items:center;gap:6px;font-size:21px}
+#lives{display:flex;gap:2px}#lives svg{fill:var(--red)}#lives .off{fill:light-dark(#d8c9ae,#6d5a48)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools button,.end button{min-height:52px;border-radius:16px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;box-shadow:0 4px 0 rgb(0 0 0/.22)}
+.tools button:active,.end button:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(0 0 0/.22)}
+.tools [aria-pressed=true]{background:#ffd84a;color:#2b1c10}
+#wrap{display:flex;justify-content:center}
+#frame{position:relative;background:var(--wood);padding:10px;border-radius:18px;box-shadow:inset 0 3px 0 rgb(255 255 255/.28),inset 0 -5px 0 var(--wood2),0 10px 0 rgb(0 0 0/.18)}
+#board{display:grid;border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#board button{width:var(--c);height:var(--c);padding:0;display:grid;place-items:center;font-size:calc(var(--c)*.62);line-height:1;position:relative;background:var(--g1);box-shadow:inset 0 3px 0 rgb(255 255 255/.3),inset 0 -3px 0 rgb(0 0 0/.12)}
+#board .b{background-color:var(--g2)}
+#board .o{background:var(--d1);box-shadow:none}#board .o.b{background:var(--d2)}
+#board .boom{background:#f08a70}
+#board .near{box-shadow:inset 0 0 0 3px #1746c9}
+#board .tipS{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #1746c9}
+#board .tipM{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px var(--red)}
+#board .src{box-shadow:inset 0 0 0 4px #7a3fb0}
+@media(hover:hover){#board button:not(.o):hover{filter:brightness(1.1)}}
+#board svg,.mini svg{width:78%;height:78%}
+.n1{color:#1650c4}.n2{color:#1d6e2a}.n3{color:#c4260f}.n4{color:#6a22a0}.n5{color:#8c3a00}.n6{color:#006470}.n7{color:#111}.n8{color:#555}
+.end{position:absolute;inset:10px;border-radius:8px;background:rgb(43 28 16/.8);display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;text-align:center;padding:8px}
+.end[hidden]{display:none}.end h2{font-size:32px;line-height:1.1}.end .stars svg{width:50px;height:50px;fill:#8a7460}.end .stars .on{fill:#ffd84a}
+.end button{background:#ffd84a;color:#2b1c10;padding:4px 22px}
+#how{color:#fff6e6;padding:34px max(16px,4vw) 48px}
+#how h2{font-size:32px;line-height:1.15}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:20px 0 28px}
+#cards h3{font-size:21px;line-height:1.25;margin:12px 0 4px}#cards p{font-weight:400}
+.mini{display:grid;grid-template-columns:repeat(3,48px);width:max-content;border:6px solid var(--wood);border-radius:12px;overflow:hidden}
+.mini i{height:48px;display:grid;place-items:center;font:28px Jua,sans-serif;background:var(--g1)}.mini i:nth-child(even){background:var(--g2)}
+.mini .o{background:var(--d1)}.mini .o:nth-child(even){background:var(--d2)}.mini .s{color:#12300a;font-size:17px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:center;border-top:2px solid rgb(255 246 230/.3);padding-top:18px}
+.foot p{max-width:62ch;font-weight:400}
+#reset{background:#fff6e6;color:#2b1c10;min-height:44px;border-radius:14px;padding:4px 16px;font-size:16px}
+#moleS{animation:hop .5s 3 paused}.happy #moleS{animation-play-state:running}
+@keyframes hop{50%{transform:translateY(-12px)}}
+@media(max-width:900px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){#play{padding-inline:10px}.game{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:10px}.guide{display:contents}#wrap{order:3}.tools{order:4;margin-top:8px}.mole{grid-template-columns:64px minmax(0,1fr)}.mole>svg{width:64px;height:64px}#frame{padding:6px}.end{inset:6px}#bubble{font-size:16px}#grades button{font-size:17px;line-height:1.2}#grades small{display:block}#stages button{font-size:16px;line-height:1.2}#stages .stars svg{width:14px;height:14px}}
+@media(max-width:480px){#cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#moleS{animation:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="flag" viewBox="0 0 40 40"><ellipse cx="15" cy="36" rx="10" ry="3" fill="#0003"/><path d="M12 4h4v32h-4z" fill="#5a3418"/><path d="M16 5c7-3 11 4 19 1v14c-8 3-12-4-19-1z" fill="#d9341f"/><path d="M16 14c7-3 11 4 19 1v5c-8 3-12-4-19-1z" fill="#a82010"/></symbol>
+<symbol id="mine" viewBox="0 0 40 40"><path d="M24 9c2-6 7-6 9-3" fill="none" stroke="#7d471c" stroke-width="3" stroke-linecap="round"/><path d="m34 1 1 3 4 0-3 3 1 4-4-2-3 2 1-4-3-3 4 0z" fill="#ffb300"/><circle cx="19" cy="23" r="15" fill="#34343f"/><path d="M6 30a15 15 0 0 0 28-7 17 17 0 0 1-28 7z" fill="#1c1c25"/><path d="M9 17q3-6 8-6" stroke="#8d8da0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M11 23q2 3 5 0M22 23q2 3 5 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="19" cy="29" r="2.2" fill="#ff9d8a"/></symbol>
+<symbol id="shovel" viewBox="0 0 40 40"><path d="M25 12 14 23" stroke="#a8662f" stroke-width="5"/><path d="m24 6 10 10" stroke="#7d471c" stroke-width="6" stroke-linecap="round"/><path d="m10 18 12 12c-4 7-11 8-18 6-2-7-1-14 6-18z" fill="#8494a3"/><path d="m22 30-4-4L4 36c7 2 14 1 18-6z" fill="#5d6c7a"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C3 14 1 10 2 7c1-5 8-5 10 0 2-5 9-5 10 0 1 3-1 7-10 14z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 1.500 3.200 6.900 7.500.9-5.500 5.200 1.400 7.500L12 18.300 5.400 22l1.400-7.500L1.300 9.300l7.500-.9z"/></symbol>
+<symbol id="bulb" viewBox="0 0 40 40"><path d="M20 3a13 13 0 0 0-7 24v4h14v-4A13 13 0 0 0 20 3z" fill="#ffc21a" stroke="#a56a00" stroke-width="2"/><path d="M14 33h12M16 37h8" stroke="#8494a3" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="again" viewBox="0 0 40 40"><path d="M32 20a12 12 0 1 1-4-9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M34 3v14H20z" fill="currentColor"/></symbol>
+<symbol id="clock" viewBox="0 0 40 40"><circle cx="20" cy="21" r="15" fill="#fff" stroke="#1746c9" stroke-width="4"/><path d="M20 12v9l6 4" fill="none" stroke="#2b1c10" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>
+<section id="play">
+<svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs><path fill="url(#sk)" d="M0 0h1200v800H0z"/><circle cx="930" cy="150" r="62" fill="var(--sun)"/><g fill="var(--cloud)"><path d="M150 270a34 34 0 0 1 40-46 52 52 0 0 1 96-4 38 38 0 0 1 54 50z"/><path d="M760 330a28 28 0 0 1 36-36 44 44 0 0 1 80 0 30 30 0 0 1 40 36z"/></g><path fill="var(--far)" d="M0 520q180-150 420-40t420-50 360 60v310H0z"/><path fill="var(--mid)" d="M0 640q260-120 560-20t640-60v240H0z"/><path fill="var(--soil)" d="M0 772q90-18 180 0t200-4 210 6 220-8 200 6 190-4v40H0z"/></svg>
+<div class="in">
+<div class="top"><h1>두더지 지뢰찾기</h1><button id="sound" aria-pressed="true">소리 켜짐</button></div>
+<div id="grades" role="group" aria-label="난이도 고르기"></div>
+<div id="stages" role="group" aria-label="탄 고르기"></div>
+<div class="game">
+<div class="guide">
+<div class="mole"><svg id="moleS" viewBox="0 0 100 100" width="92" height="92" aria-hidden="true"><ellipse cx="50" cy="92" rx="46" ry="8" fill="#6b4226"/><path d="M18 92V52a32 34 0 0 1 64 0v40z" fill="#7a5a48"/><path d="M66 24a32 34 0 0 1 16 28v40H68c6-24 6-48-2-68z" fill="#5f4436"/><path d="M17 42a33 30 0 0 1 66 0z" fill="#ffc21a"/><path d="M62 15a33 30 0 0 1 21 27H70q0-16-8-27z" fill="#e09a00"/><path d="M12 40h76v6H12z" fill="#e09a00"/><circle cx="50" cy="27" r="8" fill="#fff"/><circle cx="35" cy="55" r="4.500" fill="#1c120b"/><circle cx="65" cy="55" r="4.500" fill="#1c120b"/><circle cx="36.500" cy="53.500" r="1.500" fill="#fff"/><circle cx="66.500" cy="53.500" r="1.500" fill="#fff"/><ellipse cx="50" cy="66" rx="16" ry="11" fill="#e8c4a8"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="#f0708a"/><path d="M43 70q7 6 14 0" stroke="#5f4436" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M8 88q0-14 11-14t11 14zM70 88q0-14 11-14t11 14z" fill="#f0a890"/></svg>
+<p id="bubble" aria-live="polite">아무 칸이나 눌러 보세요.</p></div>
+<div class="stats"><span class="stat"><svg class="ic" aria-hidden="true"><use href="#mine"/></svg><span id="left" aria-label="남은 지뢰"></span></span><span class="stat"><svg class="ic" aria-hidden="true"><use href="#clock"/></svg><span id="time">0초</span></span><span class="stat" id="lives" role="img"></span></div>
+<div class="tools"><button id="dig" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#shovel"/></svg>파기</button><button id="mark" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#flag"/></svg>깃발</button><button id="hint"><svg class="ic" aria-hidden="true"><use href="#bulb"/></svg>도와줘</button><button id="new"><svg class="ic" aria-hidden="true"><use href="#again"/></svg>새 판</button></div>
+</div>
+<div id="wrap"><div id="frame"><div id="board" role="group" aria-label="지뢰찾기 판"></div><div class="end" id="end" hidden><span class="stars" id="endStars"></span><h2 id="endT"></h2><p id="endP"></p><button id="next"></button></div></div></div>
+</div></div></section>
+<section id="how"><div class="in"><h2>숫자가 알려 주는 비밀</h2><div id="cards"></div>
+<div class="foot"><p>컴퓨터에서는 왼쪽 클릭으로 파고 오른쪽 클릭으로 깃발을 세워요. 태블릿에서는 칸을 꾹 누르면 깃발이 서요. 3-4학년부터는 깃발을 다 세운 숫자를 누르면 둘레 칸이 한꺼번에 열려요. 별 3개는 하트를 잃지 않고 도움도 받지 않았을 때 받아요.</p><button id="reset">별 기록 지우기</button></div></div></section>
+<script>
+{
+const $=i=>document.getElementById(i), ic=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
+// 난이도별 설정: st = [판 크기, 지뢰 수, rule, need] 6탄, life = 하트 수. rule = 풀이에 허용되는 추리(1: 숫자 하나, 2: 숫자 둘 비교), need = 꼭 필요한 '둘 비교' 횟수
+const G=[
+ {name:'1-2학년',lv:'쉬움',life:3,st:[[5,3,1,0],[5,4,1,0],[6,5,1,0],[6,6,1,0],[7,7,1,0],[7,8,1,0]]},
+ {name:'3-4학년',lv:'보통',life:3,st:[[8,9,2,0],[8,10,2,0],[8,11,2,0],[9,12,2,1],[9,13,2,1],[9,14,2,1]]},
+ {name:'5-6학년',lv:'어려움',life:2,st:[[10,16,2,2],[10,17,2,2],[10,18,2,2],[11,21,2,3],[11,23,2,3],[11,25,2,3]]}];
+const LG=G.length-1,LS=5;
+/* --- 규칙과 추리 --- */
+const nbCache={};
+function nbs(n){return nbCache[n]??=Array.from({length:n*n},(_,i)=>{const r=i/n|0,c=i%n,o=[];for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if((y!==r||x!==c)&&y>=0&&x>=0&&y<n&&x<n)o.push(y*n+x);return o})}
+function flood(n,num,open,i){const q=[i],nb=nbs(n);while(q.length){const k=q.pop();if(open[k])continue;open[k]=1;if(num[k]===0)q.push(...nb[k].filter(j=>!open[j]))}}
+// 열린 숫자(open)와 이미 아는 지뢰(known)만 보고 다음 한 걸음을 찾는다
+function step(n,m,num,open,known,rule){
+ const nb=nbs(n),C=[];
+ for(let i=0;i<n*n;i++)if(open[i]&&num[i]>0){const u=nb[i].filter(j=>!open[j]&&!known[j]);if(!u.length)continue;
+  const k=num[i]-nb[i].filter(j=>known[j]).length;
+  if(k===0)return{r:1,src:[i],safe:u,mine:[]};
+  if(k===u.length)return{r:1,src:[i],safe:[],mine:u};C.push({i,u,k})}
+ if(rule>1)for(const a of C)for(const b of C){if(a===b||Math.abs((a.i/n|0)-(b.i/n|0))>2||Math.abs(a.i%n-b.i%n)>2)continue;
+  const B=b.u.filter(j=>!a.u.includes(j)),A=a.u.filter(j=>!b.u.includes(j));
+  if(b.k-a.k===B.length&&A.length+B.length)return{r:2,src:[a.i,b.i],safe:A,mine:B}}
+ const u=[];let k=m;for(let i=0;i<n*n;i++){if(known[i])k--;else if(!open[i])u.push(i)}
+ if(u.length&&k===0)return{r:3,src:[],safe:u,mine:[]};
+ if(u.length&&k===u.length)return{r:3,src:[],safe:[],mine:u};
+ return null}
+function numbers(n,mine){const nb=nbs(n);return mine.map((x,i)=>x?-1:nb[i].filter(j=>mine[j]).length)}
+// 첫 칸에서 시작해 찍지 않고 끝까지 풀리는 판만 고른다
+function make(n,m,first,rule,need){
+ const ban=new Set([first,...nbs(n)[first]]),cells=[...Array(n*n).keys()].filter(i=>!ban.has(i)),t0=Date.now();let best=null,bs=-1;
+ for(let t=0;t<200000;t++){
+  const p=cells.slice(),mine=Array(n*n).fill(0);for(let k=0;k<m;k++){const r=k+Math.random()*(p.length-k)|0;[p[k],p[r]]=[p[r],p[k]];mine[p[k]]=1}
+  const num=numbers(n,mine),open=Array(n*n).fill(0),known=Array(n*n).fill(0);flood(n,num,open,first);
+  const start=open.reduce((a,b)=>a+b),want=n*n-m;let two=0,s;
+  while((s=step(n,m,num,open,known,rule))){if(s.r===2)two++;s.mine.forEach(i=>known[i]=1);s.safe.forEach(i=>flood(n,num,open,i))}
+  if(open.reduce((a,b)=>a+b)===want){const sc=Math.min(two,need)*2+(start<=want*.65?1:0);if(sc>bs){bs=sc;best=mine}if(sc===need*2+1)break}
+  if(best&&Date.now()-t0>500)break;
+  if(Date.now()-t0>4000)break}
+ return best}
+/* --- 저장 --- */
+let save={stars:{},best:{},snd:true};try{save={...save,...JSON.parse(localStorage.getItem('mole-mines')||'{}')}}catch{}
+// 예전(6개 학년 × 3단계) 기록을 3개 난이도 × 6탄으로 옮긴다
+const conv=(g,s)=>[g/2|0,g%2*3+s];
+if(save.v!==2){for(const k of ['stars','best'])save[k]=Object.fromEntries(Object.entries(save[k]).map(([q,v])=>[conv(...q.split('-').map(Number)).join('-'),v]));if(save.last)save.last=conv(...save.last);save.v=2}
+const keep=()=>{try{localStorage.setItem('mole-mines',JSON.stringify(save))}catch{}};
+/* --- 상태 --- */
+let S,mode='dig',tip=null,near=-1,cur=0,endT;
+const fresh=(g,s)=>{const [n,m]=G[g].st[s];return{g,s,n,m,mine:null,num:null,open:Array(n*n).fill(0),flag:Array(n*n).fill(0),hit:Array(n*n).fill(0),lives:G[g].life,t:0,hints:0,over:''}};
+const say=t=>{$('bubble').textContent=t};
+let ac;function beep(...f){if(!save.snd)return;try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume?.().catch(()=>{});f.forEach((h,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;v.gain.setValueAtTime(.14,t);v.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.17)})}catch{}}
+const stars=k=>[0,1,2].map(i=>ic('star',i<k?'on':'')).join('');
+const fmt=t=>t<60?t+'초':`${t/60|0}분 ${t%60}초`;
+function menu(){
+ $('grades').innerHTML=G.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===S.g}">${x.name} <small>${x.lv}</small></button>`).join('');
+ $('stages').innerHTML=G[S.g].st.map((_,i)=>{const lock=i>0&&!save.stars[S.g+'-'+(i-1)]&&!save.stars[S.g+'-'+i],k=save.stars[S.g+'-'+i]||0;return `<button data-s="${i}" aria-pressed="${i===S.s}" ${lock?'disabled':''} aria-label="${i+1}탄, ${lock?'잠김':'별 '+k+'개'}">${i+1}탄 ${lock?'<small>잠김</small>':`<span class="stars">${stars(k)}</span>`}</button>`}).join('')}
+function size(){if(!S)return;const w=$('wrap').clientWidth-(innerWidth<=660?12:20),h=Math.max(innerHeight-230,340);$('board').style.setProperty('--c',Math.floor(Math.min(w/S.n,h/S.n,76))+'px')}
+function build(){
+ $('board').style.gridTemplateColumns=`repeat(${S.n},var(--c))`;
+ $('board').innerHTML=S.open.map((_,i)=>`<button data-i="${i}" tabindex="${i?-1:0}"></button>`).join('');cur=0;$('end').hidden=true;clearTimeout(endT);document.body.classList.remove('happy');size();paint()}
+function paint(){
+ const nb=nbs(S.n);
+ [...$('board').children].forEach((b,i)=>{
+  const o=S.open[i],x=S.hit[i],show=S.over==='lose'&&S.mine[i]&&!S.flag[i],odd=((i/S.n|0)+i%S.n)%2;
+  let c=(odd?'b ':'')+(o||x||show?'o ':'')+(x?'boom ':'')+(o&&S.num[i]?'num n'+S.num[i]+' ':'');
+  if(tip)c+=tip.src.includes(i)?'src':tip.safe.includes(i)?'tipS':tip.mine.includes(i)?'tipM':'';
+  else if(near>=0&&nb[near].includes(i)&&!o)c+='near';
+  b.className=c;b.innerHTML=x||show?ic('mine'):S.flag[i]?ic('flag'):o&&S.num[i]?S.num[i]:'';
+  b.setAttribute('aria-label',`${(i/S.n|0)+1}줄 ${i%S.n+1}칸, ${x||show?'지뢰':S.flag[i]?'깃발':o?(S.num[i]||'빈칸'):'안 열림'}`)});
+ const f=S.flag.reduce((a,b)=>a+b)+S.hit.reduce((a,b)=>a+b);$('left').textContent=S.m-f+'개';$('time').textContent=fmt(S.t);
+ $('lives').innerHTML=Array.from({length:G[S.g].life},(_,i)=>ic('heart','ic '+(i<S.lives?'':'off'))).join('');$('lives').setAttribute('aria-label','하트 '+S.lives+'개');
+ $('dig').setAttribute('aria-pressed',mode==='dig');$('mark').setAttribute('aria-pressed',mode==='flag');
+ $('sound').textContent=save.snd?'소리 켜짐':'소리 꺼짐';$('sound').setAttribute('aria-pressed',save.snd)}
+function start(g,s){S=fresh(g,s);tip=null;near=-1;mode='dig';save.last=[g,s];keep();menu();build();say(`지뢰 ${S.m}개가 숨어 있어요. 아무 칸이나 파 보세요. 첫 칸은 안전해요!`)}
+function dig(i){
+ if(S.over||S.flag[i]||S.hit[i]||S.open[i])return;
+ if(!S.mine){S.mine=make(S.n,S.m,i,...G[S.g].st[S.s].slice(2));if(!S.mine){say('판을 만들지 못했어요. 다른 칸을 눌러 보세요.');return}S.num=numbers(S.n,S.mine);say('숫자는 둘레 8칸에 숨은 지뢰의 수예요. 숫자를 눌러 보세요.')}
+ else say('좋아요! 다음 칸도 숫자를 보고 생각해 봐요.');
+ if(S.mine[i]){S.hit[i]=1;S.lives--;beep(180,120);if(S.lives<=0)return finish('lose');say(`앗, 지뢰예요! 하트가 ${S.lives}개 남았어요. 숫자를 다시 살펴봐요.`);return}
+ flood(S.n,S.num,S.open,i);S.flag.forEach((f,k)=>{if(S.open[k])S.flag[k]=0});beep(520);
+ if(S.open.reduce((a,b)=>a+b)===S.n*S.n-S.m)finish('win')}
+function flag(i){if(S.over||S.open[i]||S.hit[i])return;if(!S.mine){say('먼저 한 칸을 파 보세요. 첫 칸은 안전해요!');return}S.flag[i]^=1;beep(S.flag[i]?700:400);say(S.flag[i]?'지뢰가 있을 것 같은 곳에 깃발을 세웠어요.':'깃발을 뽑았어요.')}
+function look(i){ // 열린 숫자를 눌렀을 때
+ if(!S.num[i])return;const nb=nbs(S.n)[i],f=nb.filter(j=>S.flag[j]||S.hit[j]).length,u=nb.filter(j=>!S.open[j]&&!S.flag[j]&&!S.hit[j]);
+ if(S.g>=1&&u.length&&f===S.num[i]){u.forEach(dig);return}
+ near=i;say(`숫자 ${S.num[i]}: 둘레에 지뢰가 ${S.num[i]}개. 찾은 지뢰 ${f}개, 아직 모르는 칸 ${u.length}개예요.`)}
+function act(i,how){if(S.over)return;tip=null;near=-1;if(S.open[i])look(i);else if(how==='flag')flag(i);else if(S.flag[i])say('깃발이 있는 칸은 파지 않아요. 파려면 깃발을 먼저 뽑아요.');else dig(i);paint()}
+function help(){
+ if(S.over)return;near=-1;if(!S.mine){say('첫 칸은 언제나 안전해요. 가운데쯤을 파 보세요!');return}
+ const known=S.hit.slice();let s;
+ while((s=step(S.n,S.m,S.num,S.open,known,2))){
+  if(s.safe.length||s.mine.some(j=>!S.flag[j]))break;s.mine.forEach(j=>known[j]=1)}
+ if(!s)return;S.hints++;
+ const bad=s.safe.filter(j=>S.flag[j]),a=s.src[0],rest=a===undefined?0:S.num[a]-nbs(S.n)[a].filter(j=>known[j]).length;
+ let t;
+ if(bad.length){tip={src:s.src,safe:bad,mine:[]};t='파란 테두리 칸의 깃발은 다시 생각해 봐요. 보라색 숫자를 보면 지뢰가 아니에요.'}
+ else if(s.r===1&&s.safe.length)t=`보라색 숫자 ${S.num[a]}${[2,4,5].includes(S.num[a])?'는':'은'} 지뢰를 이미 다 찾았어요. 파란 칸은 안전해요!`;
+ else if(s.r===1)t=`보라색 숫자 ${S.num[a]}에는 지뢰가 ${rest}개 더 있어야 해요. 남은 칸도 ${rest}개! 빨간 칸은 모두 지뢰예요.`;
+ else if(s.r===2)t='보라색 숫자 두 개를 견주어 봐요. 함께 닿는 칸을 빼고 생각하면 '+[s.safe.length&&'파란 칸은 안전',s.mine.length&&'빨간 칸은 지뢰'].filter(Boolean).join(', ')+'!';
+ else t=s.safe.length?'지뢰를 모두 찾았어요. 남은 칸은 다 안전해요!':'남은 칸 수와 남은 지뢰 수가 같아요. 모두 지뢰예요!';
+ if(!bad.length)tip=s;say(t);beep(600,760);paint()}
+function finish(r){
+ S.over=r;const key=S.g+'-'+S.s,k=Math.max(1,3-(S.lives<G[S.g].life)-(S.hints>0));let rec=false;
+ if(r==='win'){S.flag=S.mine.map((m,i)=>m&&!S.hit[i]?1:0);rec=!!save.best[key]&&S.t<save.best[key];if(!save.best[key]||rec)save.best[key]=S.t;save.stars[key]=Math.max(save.stars[key]||0,k);keep();menu();beep(523,659,784,1047);document.body.classList.add('happy');say('우아, 지뢰를 모두 피했어요!')}
+ else say('괜찮아요! 지뢰가 어디 있었는지 보고 다시 해 봐요.');
+ result(k,rec);endT=setTimeout(()=>{$('end').hidden=false;$('next').focus({preventScroll:true})},r==='win'?700:1800)}
+function result(k,rec){const w=S.over==='win',last=S.g===LG&&S.s===LS;
+ $('endStars').innerHTML=w?stars(k):'';$('endT').textContent=w?(last?'지뢰찾기 박사!':'성공!'):'다시 도전!';
+ $('endP').textContent=w?fmt(S.t)+(rec?' · 새 기록!':` · 최고 ${fmt(save.best[S.g+'-'+S.s]??S.t)}`):'새 판이 나와요';
+ $('next').textContent=!w?'다시 하기':last?'한 번 더':S.s<LS?`${S.s+2}탄으로`:`${G[S.g+1].name}으로`}
+/* --- 조작 --- */
+$('grades').onclick=e=>{const b=e.target.closest('button');if(b){const g=+b.dataset.g;let s=0;while(s<LS&&save.stars[g+'-'+s])s++;start(g,s);$('grades').children[g].focus({preventScroll:true})}};
+$('stages').onclick=e=>{const b=e.target.closest('button');if(b)start(S.g,+b.dataset.s)};
+let hold,skip=false,touch=false;const B=$('board'),idx=e=>{const b=e.target.closest('[data-i]');return b?+b.dataset.i:-1};
+B.onpointerdown=e=>{const i=idx(e);skip=false;touch=e.pointerType!=='mouse';clearTimeout(hold);if(touch&&i>=0)hold=setTimeout(()=>{skip=true;act(i,'flag')},400)};
+for(const n of ['pointerup','pointercancel','pointerleave'])B.addEventListener(n,()=>clearTimeout(hold));
+B.oncontextmenu=e=>{e.preventDefault();if(!touch&&idx(e)>=0)act(idx(e),'flag')};
+const go=i=>{B.children[cur].tabIndex=-1;cur=i;B.children[i].tabIndex=0};
+B.onclick=e=>{const i=idx(e);if(i<0)return;if(skip){skip=false;return}go(i);act(i,mode)};
+B.onkeydown=e=>{const r=cur/S.n|0,c=cur%S.n,k=e.key;let t=k==='ArrowUp'&&r?cur-S.n:k==='ArrowDown'&&r<S.n-1?cur+S.n:k==='ArrowLeft'&&c?cur-1:k==='ArrowRight'&&c<S.n-1?cur+1:-1;
+ if(k.startsWith('Arrow'))e.preventDefault();touch=false;skip=false;if(t>=0){go(t);B.children[t].focus()}else if(e.code==='KeyF')act(cur,'flag')};
+$('dig').onclick=()=>{mode='dig';paint()};$('mark').onclick=()=>{mode='flag';say('이제 칸을 누르면 깃발이 서요.');paint()};
+$('hint').onclick=help;$('new').onclick=()=>start(S.g,S.s);
+$('next').onclick=()=>S.over!=='win'||(S.g===LG&&S.s===LS)?start(S.g,S.s):S.s<LS?start(S.g,S.s+1):start(S.g+1,0);
+$('sound').onclick=()=>{save.snd=!save.snd;keep();paint();beep(660)};
+let sure=0;$('reset').onclick=e=>{if(!sure){sure=setTimeout(()=>{sure=0;e.target.textContent='별 기록 지우기'},4000);$('reset').textContent='정말 지울까요? 한 번 더 누르기';return}clearTimeout(sure);sure=0;save.stars={};save.best={};keep();start(S.g,0);$('reset').textContent='기록을 지웠어요'};
+setInterval(()=>{if(S?.mine&&!S.over&&!document.hidden){S.t++;$('time').textContent=fmt(S.t)}},1000);
+/* --- 설명 그림: .=안 연 칸 _=빈칸 f=깃발 m=지뢰 s=안전 --- */
+$('cards').innerHTML=[
+ ['m...2...m','숫자는 둘레의 지뢰 수','숫자 2는 둘레 8칸 가운데 지뢰가 2개 있다는 뜻이에요.'],
+ ['_1f_11___','칸 수와 같으면 모두 지뢰','숫자 1 둘레에 안 열린 칸이 하나뿐이면, 바로 그 칸이 지뢰예요.'],
+ ['sfs111___','다 찾았으면 나머지는 안전','숫자 1 옆에 깃발이 1개 있으면, 남은 칸은 마음 놓고 파요.'],
+ ['fsf121___','숫자끼리 견주기 (3-4학년부터)','1, 2, 1이 나란하면 2의 바로 위는 안전하고, 양쪽 1의 위가 지뢰예요.']
+].map(([m,h,p])=>`<div><div class="mini" aria-hidden="true">${[...m].map(c=>c==='.'?'<i></i>':c==='_'?'<i class="o"></i>':c==='f'?`<i>${ic('flag')}</i>`:c==='m'?`<i>${ic('mine')}</i>`:c==='s'?'<i class="s">안전</i>':`<i class="o n${c}">${c}</i>`).join('')}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* --- 시작 --- */
+const ro=new ResizeObserver(size);ro.observe($('wrap'));addEventListener('resize',size);
+function boot(d){if(d?.S&&d.v!==2)[d.S.g,d.S.s]=conv(d.S.g,d.S.s);if(d?.S)d.S.lives=Math.min(d.S.lives,G[d.S.g]?.life);
+ if(d?.S&&G[d.S.g]?.st[d.S.s]?.[0]===d.S.n&&G[d.S.g].st[d.S.s][1]===d.S.m){S=d.S;mode=d.mode||'dig';menu();build();if(S.over){result(Math.max(1,3-(S.lives<G[S.g].life)-(S.hints>0)),false);$('end').hidden=false}else say('하던 판을 이어서 해요!')}
+ else{const [g,s]=save.last||[0,0];G[g]?.st[s]?start(g,s):start(0,0)}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,mode,v:2}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
