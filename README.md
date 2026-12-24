@@ -10,5 +10,6 @@
 | 동물 흉내 따라하기 | [`animal-pose/`](animal-pose/) | https://hunogi786-bit.github.io/hunok/animal-pose/ |
 | 그림자 모양 만들기 | [`shadow-shape/`](shadow-shape/) | https://hunogi786-bit.github.io/hunok/shadow-shape/ |
 | 엔트리봇 불 피하기 | [`fire-dodge/`](fire-dodge/) | https://hunogi786-bit.github.io/hunok/fire-dodge/ |
+| 놀이 QR 모음 (인쇄용) | [`qr/`](qr/) | https://hunogi786-bit.github.io/hunok/qr/ |
 
 각 폴더의 `README.md`에 사용 방법과 수업 팁이 있습니다.
